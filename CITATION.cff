@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript when using this formalization."
+title: "Cuts and feedback arcs in 3-free oriented graphs (Lean formalization)"
+type: software
+version: "1.0.0"
+date-released: "2026-12-28"
+authors:
+  - family-names: Benenson
+    given-names: Adam
+    orcid: "https://orcid.org/0009-0004-9410-929X"
+license: Apache-2.0
+repository-code: "https://github.com/abenenson/digraph-cycle-bound"
+keywords:
+  - Lean 4
+  - formal verification
+  - extremal graph theory
+  - directed triangles
+  - feedback arc sets
+  - oriented graphs
+  - graph partitions
+preferred-citation:
+  type: unpublished
+  title: "Cuts and feedback arcs in 3-free oriented graphs"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+      orcid: "https://orcid.org/0009-0004-9410-929X"
+  year: 2026

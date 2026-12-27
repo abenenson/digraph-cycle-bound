@@ -1,0 +1,2870 @@
+% =============================================================================
+% Standalone article preamble.
+% Compatible with BOTH tectonic (XeTeX) and arXiv pdflatex.
+% Load order matters: amsmath + amsthm MUST precede newtxmath.
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=1.0in,bottom=1.05in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}% Inconsolata monospace, as ACM acmart pairs it with Libertine
+\usepackage[libertine]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[tableposition=top,font=small,labelfont=bf,skip=0.45\baselineskip]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit}
+
+% --- Editorial Palette (restrained, print-safe, colorblind-safe) ---
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{0E4D64}
+\definecolor{warm}{HTML}{914216}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F5F7FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}% bibliography URLs in the text font (LIPIcs style); the title footnote sets \urlstyle{tt} locally
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+% --- Section & Subsection Hierarchy ---
+% The \nobreak keeps a heading's link target and color on the page of its text.
+\titleformat{\section}{\large\bfseries\color{ink}\nobreak}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}\nobreak}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}[runin]{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}[.]
+% Space above sections, subsections and paragraphs follows a 3 to 2 to 1 ratio.
+\titlespacing*{\section}{0pt}{1.35\baselineskip plus 0.25\baselineskip minus 0.1\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip plus 0.2\baselineskip minus 0.1\baselineskip}{0.315\baselineskip}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}{0.6em}
+% Floats are set once, so text around a figure or table is spaced like a subsection
+\setlength{\textfloatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\intextsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\floatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+
+% --- Running Headers (plain page 1, clean subtle rule thereafter) ---
+% Define \Title and \ShortTitle before \begin{document}. Set pdftitle
+% separately to the full title as plain text without any line breaks.
+\title{\mdseries\color{ink}\Title}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slate}\textsc{\ShortTitle}}
+\fancyhead[R]{}% single-sided preprint: no repeated author name
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{slate}\thepage}%
+}
+
+% --- Theorem Environments ---
+\newtheoremstyle{stierthm}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\itshape}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+\newtheoremstyle{stierdef}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\normalfont}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+
+\theoremstyle{stierthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Keep theorem statements together while allowing breaks in long proofs.
+\usepackage{etoolbox}
+\allowdisplaybreaks[1]
+\makeatletter
+\newcommand{\keepstatement}{%
+  \interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000
+  \predisplaypenalty=10000 \postdisplaypenalty=10000
+  \@itempenalty=10000 \@beginparpenalty=10000 }
+\makeatother
+\AtBeginEnvironment{theorem}{\keepstatement}
+\AtBeginEnvironment{proposition}{\keepstatement}
+\AtBeginEnvironment{lemma}{\keepstatement}
+\AtBeginEnvironment{corollary}{\keepstatement}
+\AtBeginEnvironment{definition}{\keepstatement}
+\theoremstyle{stierdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% --- Clean Abstract Framing ---
+\renewenvironment{abstract}{%
+  \begin{center}\begin{minipage}{0.92\linewidth}%
+  {\color{rulegray}\hrule height 0.5pt}\vspace{0.75em}%
+  \small\noindent\textbf{\color{ink}Abstract.}\hspace{0.4em}\ignorespaces
+}{%
+  \par\vspace{0.75em}{\color{rulegray}\hrule height 0.5pt}%
+  \end{minipage}\end{center}\vspace{0.6em}%
+}
+
+% --- List Spacing ---
+\setlist{itemsep=0.3em,topsep=0.45em,parsep=0pt}
+
+% --- Collapse adjoining vertical spaces (single-column article) ---
+\makeatletter
+\newif\ifstierhere
+% A deferred top float replaces the discarded space above the first head.
+% Mark the heading at its end so a break just before its first line
+% cannot strand the mark. Of the two displayed heading levels, only
+% sections have the 0.45 trailing edge. Split a copy at the first
+% possible break to inspect just the first unbreakable text block.
+\newmarks\stiersection
+\newcommand{\stiermark}{%
+  \ifdim\@tempskipb=0.45\baselineskip
+    \marks\stiersection{\the\dimexpr1.35\stierpitch\relax}\nobreak
+  \fi}
+\newcommand{\stiertopsep}{%
+  \begingroup
+    \vbadness=\@M \vfuzz=\maxdimen
+    \setbox\z@=\copy\@outputbox
+    \setbox\tw@=\vsplit\z@ to\z@
+    % An initial colour special can create a break before topskip.
+    \ifdim\wd\tw@=\z@ \setbox\tw@=\vsplit\z@ to\z@ \fi
+    \edef\stierfirst{\splitfirstmarks\stiersection}%
+    \ifx\stierfirst\@empty\else
+      \ifdim\stierfirst>\textfloatsep\textfloatsep=\stierfirst\relax\fi
+    \fi
+    \vskip\textfloatsep
+  \endgroup}
+\newskip\stierafter
+\newdimen\stierpitch
+% A keep penalty or a deferred float can leave a penalty after the skip.
+% Re-expose the same glue without changing either the penalty or the total.
+\newskip\stierprior
+\newcommand{\stiersave}{\stierprior=\z@skip\ifvmode\stierprior=\lastskip\fi}
+\newcommand{\stierrestore}{%
+  \ifdim\stierprior>\z@\vskip-\stierprior\vskip\stierprior\fi}
+\newcommand{\stierpatcherror}{%
+  \PackageError{stier}{Incompatible spacing commands}{Check LaTeX and titlesec versions}}
+% Keep the natural width of structural skips even on pages with tight displays.
+\newcommand{\stiergap}[1]{\addvspace{\dimexpr#1\relax}}
+% A label's write can hide the preceding skip in titlesec's no-break path.
+\newcommand{\stierheadspace}[1]{%
+  \ifdim\lastskip=\z@
+    \nobreak\vskip-\stierafter\vskip\stierafter
+  \fi
+  \stiergap{#1}}
+% Use the statement edge for a display ending a block. Leave displays
+% within running text alone. Compare the full glue including its elasticity.
+\newcommand{\stierdisplayedge}{%
+  \ifvmode
+    \begingroup
+    \edef\stierlast{\the\lastskip}\edef\stierbelow{\the\belowdisplayskip}%
+    \ifx\stierlast\stierbelow
+      \vskip-\lastskip\vskip0.45\baselineskip
+    \fi
+    \endgroup
+  \fi}
+\newcommand{\stiercollapse}{%
+  % Use the body pitch even when the bibliography starts with small type.
+  \stierpitch=\baselineskip
+  \textfloatsep=\dimexpr\textfloatsep\relax
+  \floatsep=\dimexpr\floatsep\relax
+  \patchcmd{\ttls@section}{1.35\baselineskip}{1.35\stierpitch}{}{\stierpatcherror}%
+  \let\ttl@titlespace\stierheadspace
+  \pretocmd{\ttl@straight@ii}{\stierdisplayedge}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\addvspace}{\stiergap}{}{\stierpatcherror}%
+  \patchcmd{\@cflt}{\vskip\textfloatsep}{\stiertopsep}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\vspace}
+    {\stiermark\global\stierafter\@tempskipb\addvspace}{}{\stierpatcherror}%
+  % Only a successful in-text placement has two local edges. For a float
+  % between paragraphs, emit the lower edge after the output routine's
+  % penalty so the next block can see it. Deferred floats keep the kernel
+  % textfloatsep and floatsep. Mid-paragraph insertions stay in the line list.
+  \patchcmd{\@addtocurcol}{\vskip\intextsep\box}
+    {\stiergap{\intextsep}\box}{}{\stierpatcherror}%
+  \patchcmd{\@addtocurcol}
+    {\vskip\intextsep\ifnum\outputpenalty<-\@Mii\vskip-\parskip\fi}
+    {\ifnum\outputpenalty<-\@Mii\global\stierheretrue\else\vskip\intextsep\fi}
+    {}{\stierpatcherror}%
+  \pretocmd{\@no@pgbk}{\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\@no@pgbk}{\stierrestore}{}{\stierpatcherror}%
+  \patchcmd{\end@float}{\@endfloatbox}{\@endfloatbox\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\end@float}
+    {\ifstierhere\global\stierherefalse\stiergap{\intextsep}\else\stierrestore\fi}{}{\stierpatcherror}%
+  \@ifpackageloaded{longtable}{%
+    \LTpre=\intextsep \LTpost=\intextsep
+    \patchcmd{\LT@start}{\penalty\z@\vskip\LTpre}
+      {\addpenalty\z@\stiergap{\LTpre}}{}{\stierpatcherror}}{}%
+  % amsthm already uses addvspace at both ends of its lists.
+  \pretocmd{\@trivlist}{\stierdisplayedge}{}{\stierpatcherror}%
+  \pretocmd{\@endparenv}{\stierdisplayedge}{}{\stierpatcherror}%
+  \def\adjust@parskip@nobreak{\stierheadspace{\@topsep}}%
+  \patchcmd{\endabstract}{\vspace{0.6em}}{\addvspace{0.6em}}{}{\stierpatcherror}}
+\AtBeginDocument{\stiercollapse}
+% Keep the proof label and QED machinery. A leading claim shares the label.
+% Keep short in-proof tables with their introduction and conclusion.
+\newcommand{\stierproofhead}{%
+  \stierdisplayedge
+  \begingroup
+    \belowdisplayskip=\belowdisplayshortskip
+    \stierdisplayedge
+  \endgroup
+  \stiergap{0.45\stierpitch}}
+\newcommand{\stiertablepenalty}{}
+\let\stiersmallskip\smallskip
+\AtBeginEnvironment{proof}{%
+  \def\@nbitem{\stierheadspace{\@topsep}}%
+  \def\stiertablepenalty{\addpenalty\@M}%
+  \partopsep\z@skip
+  \let\stierlist\trivlist
+  \def\trivlist{\topsep=0.45\baselineskip\let\trivlist\stierlist\trivlist}%
+  % A bold label opening a proof paragraph is a run-in head.
+  \let\stierenddisplay\]%
+  \protected\def\]{\stierenddisplay\@ifnextchar\textbf{\par\stierproofhead\noindent}{}}%
+  \let\stierbold\textbf
+  \protected\def\textbf{%
+    \ifvmode\if@inlabel\else
+      \stierproofhead%
+    \fi\fi\stierbold}%
+  \def\smallskip{\if@inlabel\else
+    \ifvmode\stierproofhead\else\stiersmallskip\fi
+  \fi}}
+% Body center blocks use float spacing without a list or a trailing lineskip.
+\AfterEndEnvironment{abstract}{%
+  \renewenvironment{center}{\par\stiertablepenalty\if@nobreak\stierheadspace{\intextsep}\else\stiergap{\intextsep}\fi
+    \centering\ignorespaces}
+    {\par\nointerlineskip\stiertablepenalty\stiergap{\intextsep}}}
+\makeatother
+
+\newcommand{\Title}{Cuts and feedback arcs in 3-free oriented graphs}
+\newcommand{\ShortTitle}{Cuts and feedback arcs in 3-free oriented graphs}
+\hypersetup{pdftitle={Cuts and feedback arcs in 3-free oriented graphs},
+ pdfauthor={Adam Benenson},pdflang={en-US}}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com}
+\textperiodcentered{} Lean~4: \url{https://github.com/abenenson/digraph-cycle-bound},~\texttt{v1.0.0}.}}
+\date{December 2026}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\rect}{\mathcal R}
+\newcommand{\G}{\mathcal G}
+\newcommand{\paths}{\mathcal P}
+\newcommand{\codeword}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\idname}[1]{\codeword{#1}}
+% Height of an equation's link target. Raise it just before a tall display.
+\newcommand{\eqlinkraise}{\baselineskip}
+\AtBeginEnvironment{equation}{\renewcommand{\HyperRaiseLinkDefault}{\eqlinkraise}}
+% Link target inside the References heading.
+\DeclareRobustCommand{\referencesanchor}{%
+  \raisebox{\baselineskip}[0pt][0pt]{\pdfbookmark[1]{References}{references}}}
+\clubpenalty=10000
+\widowpenalty=10000
+\begin{document}
+\maketitle
+\begin{abstract}
+How many arcs per missing pair must be deleted to break every directed
+cycle in an oriented graph without directed triangles?
+Chudnovsky, Seymour and Sullivan conjectured that half an arc is enough,
+and the directed four-cycle shows that nothing less would do.
+Peng and Wu proved the bound with
+$(2+\sqrt{22})/9\simeq0.7434$ in place of one half.
+We lower this coefficient to $173/246\simeq0.7033$.
+On $n\ge2$ vertices with $\gamma$ missing pairs, at most
+$(173/246-200/(246n))\gamma$ deletions suffice, and among graphs with
+$\gamma>0$ only the directed four-cycle attains this bound.
+The same coefficient holds for a single cut into two nonempty ordered
+parts, with at most $(173/246)u-109\gamma/(246n)$ backward arcs when
+$u$ missing pairs cross.
+The proof fixes a vertex, places its nonneighbors using one sampled
+missing pair and one shared sign, and moves path costs between vertices
+before squaring. Lean~4 verifies our bounds, the equality case, the limit on
+fixed shared laws and our deductions
+from Peng and Wu's averaged estimate.
+\end{abstract}
+
+\section{Introduction}
+
+Take a directed graph in which no two vertices are joined in both
+directions and no three form a directed cycle. If every pair of vertices
+is joined, the graph is transitive and has no directed cycle at all.
+So directed cycles need missing pairs. How many arcs per missing pair
+must we delete to break all of them?
+
+The shortest cycle allowed is $0\to1\to2\to3\to0$. Its two diagonals
+are missing, and deleting the one arc $3\to0$ turns it into a path.
+That is half an arc per missing pair, so no coefficient below $1/2$ can
+serve every graph. Chudnovsky, Seymour and
+Sullivan~\cite[1.1, 1.2, 1.4]{css} proved that one deletion per missing
+pair always suffices and conjectured that $1/2$ does.
+The conjecture remains open. Peng and Wu~\cite{pw} brought the
+coefficient below three quarters, and we bring it close to seven tenths.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Arcs per missing pair & Deleting all cycles & One cut\\
+\midrule
+No coefficient below & $1/2$ & $\sqrt{(3+\sqrt3)/18}\simeq.5127$\rlap{$^\dagger$}\\
+Peng and Wu & $(2+\sqrt{22})/9\simeq.7434$ & $(2+\sqrt{22})/9\simeq.7434$\rlap{$^\ddagger$}\\
+This paper & $173/246\simeq.7033$ & $173/246\simeq.7033$\\
+\bottomrule
+\multicolumn{3}{@{}l@{}}{\footnotesize $^\dagger$Peng and Wu~\cite[Theorem~1.3]{reed}. $^\ddagger$We derive this entry from their proof (Appendix~\ref{sec:pwsum}).}
+\end{tabular}
+\end{center}
+
+The last column concerns one step of a recursion. Split the vertices into two
+nonempty parts, one before the other, delete the arcs that go backwards, and
+repeat inside each part. On the four-cycle the cut $\{0,1\},\{2,3\}$ sends
+only $3\to0$ backwards and separates both diagonals. Reed asked whether some
+first cut always has at most half as many backward arcs as crossing missing
+pairs. Such a cut in every induced subgraph of order at least two would prove
+the conjecture. Peng and Wu~\cite[Theorem~1.1]{reed} found a counterexample
+with $24$ vertices and $81$ missing pairs. It needs only $30$ deletions, yet
+its best cut has ratio $36/71>1/2$.
+
+\subsection{The idea}
+
+Fix a vertex $i$, the \emph{pivot}. Put its in-neighbors on the left and
+its out-neighbors on the right. Every arc at $i$ then points forwards
+or stays inside a part, whichever side receives $i$. The nonneighbors
+remain to be placed, and then $i$ itself.
+
+If many paths go from $i$ through an out-neighbor to a nonneighbor $j$,
+putting $j$ on the left is expensive. Reverse paths favor the other choice.
+Counting middle vertices thus gives $j$ a bias, but bias alone misses a second
+effect. Take two nonneighbors $j,k$, each with equal path counts in the two
+directions. Independent fair decisions put $j$ right and $k$ left with
+probability $1/4$. Making the two decisions identical drives this probability
+to zero, which helps if $j\to k$. But if $jk$ is missing, the same change
+loses the entire separation probability $1/2$.
+
+We let one sampled pair decide which nonneighbors move together
+(Figure~\ref{fig:pivot}). Sample a missing pair $(v,w)$ at the
+ends of a path $v\to i\to w$. A nonneighbor $j$ scores a \emph{hit} if
+$w\to j\to v$, which completes a four-cycle.
+If there is no pair to sample, every test misses. One shared random sign
+then shifts two nonneighbors toward the same side when both hit or both
+miss, and toward opposite sides when only one hits.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small},
+  vertex/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=17pt},
+  arc/.style={-{Stealth[length=2.2mm]},line width=.9pt,shorten >=1pt}]
+ \node[vertex] (v) at (0,0) {$v$};
+ \node[vertex] (w) at (4.4,0) {$w$};
+ \node[vertex,draw=accent,fill=accent!10] (i) at (2.2,1.15) {$i$};
+ \node[vertex,draw=warm,fill=warm!10] (j) at (2.2,-1.15) {$j$};
+ \node[above=1pt of v] {$N_i^-$};
+ \node[above=1pt of w] {$N_i^+$};
+ \node[right=2pt of i,text=accent] {pivot};
+ \node[right=2pt of j,text=warm] {nonneighbor};
+ \draw[arc,accent] (v)--(i);
+ \draw[arc,accent] (i)--(w);
+ \draw[arc,warm] (w)--(j);
+ \draw[arc,warm] (j)--(v);
+ \draw[densely dashed,slate] (v)--node[fill=white,inner sep=3pt]{missing pair}(w);
+ \begin{scope}[shift={(7.65,-1.35)}]
+  \fill[softbg] (0,0) rectangle (4.6,2.4);
+  \fill[accent!12] (1.05,0) rectangle (3.95,2.4);
+  \fill[accent!12] (0,.48) rectangle (4.6,1.86);
+  \fill[warm!14] (1.05,.48) rectangle (3.95,1.86);
+  \draw[slate] (0,0) rectangle (4.6,2.4);
+  \draw[warm,thick] (1.05,.48) rectangle (3.95,1.86);
+  \node[above] at (2.5,2.4) {$\paths_{ij}\subseteq N_i^+$};
+  \node[left] at (0,1.17) {$\paths_{ji}\subseteq N_i^-$};
+  \node[text=warm] at (2.5,1.48) {$\rect_{ij}$};
+  \fill[ink] (2.02,.94) circle (1.6pt);
+  \node[right=1pt] at (2.02,.94) {$(v,w)$};
+ \end{scope}
+\end{tikzpicture}
+\caption{A hit at $j$. The rows on the right are the in-neighbors $N_i^-$ of
+the pivot and the columns its out-neighbors $N_i^+$. The set $\paths_{ij}$
+holds the middles of the paths from $i$ to $j$, and $\paths_{ji}$ those from
+$j$ to $i$. Only missing pairs can be sampled from the grid, and a sampled
+pair hits $j$ exactly when it lies in the marked rectangle $\rect_{ij}$.}
+\label{fig:pivot}
+\end{figure}
+
+One sample and one sign already lower the coefficient to
+$10000/14207$, about $.70388$. The obstacle to going further is a triple
+of pairwise nonadjacent vertices, where two hits at one pivot make the
+opposite missing pair less likely to cross.
+We show that if the three double-hit probabilities add up to nearly one,
+most of the sum comes from a single pivot. The hit rates at the two ends
+of a missing pair can then differ, while the path cost they share is the
+same from both ends. Moving some of that cost to the opposite pivot
+before squaring turns the imbalance into a saving. The move gains only about
+$.00063$ and brings us to $173/246$. Section~\ref{sec:plain} shows
+that no fixed shared law that sees only hits and misses passes our tests at this slope without some such step.
+
+\subsection{The main theorem}
+
+Let $S$ be a finite set of $n$ vertices with an asymmetric arc relation
+and no directed triangle, a \emph{3-free} graph. A
+\emph{hole} is an unordered pair of distinct nonadjacent vertices, and
+$\gamma$ counts the holes. A \emph{feedback arc set} is a set of
+arcs whose deletion leaves no directed cycle, and $\beta$ is the minimum
+size of such a set. A \emph{proper ordered cut} $(L,T)$ partitions $S$
+into two nonempty parts, $L$ first. It has $e=e(T,L)$ arcs from $T$ to $L$
+and $u=u(L,T)$ crossing holes, one end on each side.
+
+\begin{theorem}\label{thm:unit}
+For $n\ge2$ some proper ordered cut satisfies
+\begin{equation}\label{eq:cut}
+ 246n e+109\gamma\le173n u .
+\end{equation}
+At every order we have
+\begin{equation}\label{eq:feedback}
+ 246n\beta+200\gamma\le173n\gamma,\qquad 246\beta\le173\gamma .
+\end{equation}
+\end{theorem}
+
+In other words, when $\gamma>0$ we need at most
+$173/246-200/(246n)$ deletions per missing pair, and some proper cut
+has at most $173/246-109\gamma/(246nu)$ backward arcs per crossing
+missing pair. Here \eqref{eq:cut} forces $u>0$.
+When $\gamma=0$, no deletion is needed and for $n\ge2$ we get
+$e=u=0$.
+
+The two savings differ because of the pivot. For deletions we leave it in
+a block of its own between the two sides. All its holes are then separated,
+and the saving is $200$. Among graphs with a hole, only the directed
+four-cycle attains the finite deletion bound, so no larger numerator is
+possible (Section~\ref{sec:equality}). For a cut the pivot must join one
+of the two sides and gives up some of its holes. Placing it opposite the
+majority of its nonneighbors, once we see where they went, yields $109$
+(Appendix~\ref{sec:majority}). This saving counts every hole, even those
+inside the two parts.
+
+\paragraph{Reading guide.}
+Section~\ref{sec:pivot} reduces the theorem to one inequality averaged over
+pivots. Sections~\ref{sec:experiment} to~\ref{sec:transfer} prove that
+inequality, first computing the cost of the random placement, then showing
+where it falls short without transfer, then supplying the transfer.
+Section~\ref{sec:equality} settles equality and
+Section~\ref{sec:limits} says what the method cannot do.
+The main text finishes its proof at the single slope $173/246$, though some
+of its steps are stated for two auxiliary slopes as well.
+Appendix~\ref{sec:rows} lists the constants at those slopes, finishes the
+proof at $83/118$ and compares that slope with the main one.
+Appendix~\ref{sec:slopes} extends the bounds to every slope from $173/246$
+to one, where triples with exactly one arc save more.
+Appendix~\ref{sec:majority} raises the saving for unit cuts first to
+$107$ and then to $109$.
+Appendix~\ref{sec:tuning} bounds from below what retuning our scalar tests
+could reach.
+Appendix~\ref{sec:matching} proves the half bound with a single good cut
+when the holes form a matching, also for product prices.
+Appendix~\ref{sec:pwsum} derives what Peng and Wu's sum over pivots already
+gives and proves that sum independently.
+Appendix~\ref{sec:counts} collects small examples on the counts and masses.
+Appendix~\ref{sec:verification} matches the statements with their Lean
+declarations.
+
+\subsection{Related work}\label{sec:comparison}
+
+\paragraph{Deletions.}
+The coefficient $t$ in $\beta\le t\gamma$ has fallen in steps from the
+original $t=1$~\cite{css}. Dunkum, Hamburger and P\'or~\cite[abstract]{dhp}
+reached $0.88$, and Chen, Karson, Liu and
+Shen~\cite[abstract and Theorems~2.4--2.5]{ckls} reached $0.8616$.
+Umaru~\cite[\S3.2]{umaru} proved $1250\beta\le1037\gamma$ in Lean, which
+is $t=1037/1250=0.8296$. Peng and Wu~\cite[Theorem~1]{pw} then obtained
+$c_0=(2+\sqrt{22})/9$. The same $c_0$ holds for all
+nonnegative product weights by their Corollary~5.2, and when every triple
+spans an arc their coefficient drops to
+$2/3$, again with product weights~\cite[Theorem~2 and Corollary~5.2]{pw}.
+For product weights in general, Theorem~\ref{thm:weighted} below replaces
+$c_0$ by $173/246$. Two Lean formalizations appeared later. Olivares
+Vel\'azquez~\cite{palomar} proved $\beta\le(5/6)\gamma$. Briel~\cite{datg}
+treated product weights at $t=1$, proving $\beta_z\le\gamma_z$.
+
+\paragraph{One cut.}
+Let $c_{\rm cut}$ be the least universal coefficient in
+$e(T,L)\le c_{\rm cut}u(L,T)$ for some proper ordered cut when $n\ge2$.
+Here one minimizes over cuts, with $0/0=0$ and a positive numerator over
+zero giving infinity. Peng and Wu~\cite[Theorem~1.3]{reed} give
+\[
+ \sqrt{(3+\sqrt3)/18}\ \le c_{\rm cut}\le\ 20000/23213 .
+\]
+Their upper bound uses the pivot partition of Chen, Karson, Liu and
+Shen~\cite[Theorems~2.4--2.5]{ckls} with $\mu=0.16065$ and factor
+$1/(1+\mu)=20000/23213$. The sum over pivots in their other
+paper~\cite{pw} already gives the smaller $c_{\rm cut}\le c_0$
+(Appendix~\ref{sec:pwsum}), which is why the table above lists $c_0$ twice.
+Theorem~\ref{thm:unit} narrows the interval to
+$\sqrt{(3+\sqrt3)/18}\le c_{\rm cut}\le173/246$.
+
+\paragraph{Outdegree.}
+Bounds on $\beta$ enter the search for the minimum outdegree that forces a
+directed triangle, the triangle case of the Caccetta--H\"aggkvist
+conjecture~\cite{sullivan}. Hamburger, Haxell and Kostochka~\cite{hhk} and
+Hladk\'y, Kr\'al' and Norin~\cite[preprint, \S3.2]{hkn} used
+$\beta\le\gamma$ or a consequence of it. The premise of
+Xiang's outdegree certificate~\cite[Theorem~1.1]{xiang} is the inequality
+$\beta\le0.8616\gamma$, which \eqref{eq:feedback} supplies with the smaller
+coefficient $173/246$. We claim no new outdegree threshold.
+See~\cite{uyar,houlberg} for related certificates and~\cite{sixdraw} for a
+stronger outdegree threshold. Correia~\cite{correia} instead bounds
+weighted missing pairs from below without a feedback theorem,
+and~\cite{zdmw} proves such a bound in Lean.
+
+\paragraph{Other graph classes.}
+For directed girth at least $r\ge4$, Fox, Keevash and Sudakov~\cite{fks}
+proved $\beta\le C\gamma/r^2$ with an absolute constant $C$. Liang and
+Xu~\cite[preprint, Theorem~1.4]{lx} give the explicit
+$\beta\le\gamma/(m-2)$ when cycles of lengths at most $m$ are forbidden
+and $m\ge4$, extending Sullivan's cases $m=4,5$. For those two cases they
+sharpen $1/2$ and $1/3$ to $0.3819$ and $0.2679$,
+respectively~\cite[abstract]{lx45}. For $m=4,5,6$ the Lean proofs
+in~\cite{palomar} give the smaller coefficients $2/7,3/13,4/25$,
+respectively. In our setting the four-cycle is allowed, and it controls the
+finite correction. For bipartite digraphs with no directed cycle of length
+at most four, Chen, Hou and Liu~\cite{chl} prove $\beta\le\gamma/2$, with
+$\gamma$ counting only nonadjacent pairs across the bipartition.
+
+\paragraph{What we build on.}
+We take from Peng and Wu~\cite{pw} the singleton pivot, the bias from
+directed paths, the rectangles, the overlap bound and the analysis of path
+directions on triples. The argument we give for our estimates is
+self-contained.
+
+\section{Two uses of a pivot}\label{sec:pivot}
+
+This section reduces both halves of Theorem~\ref{thm:unit} to a single
+inequality about the cost of a pivot, averaged over all pivots. Everything
+after it serves to prove that inequality. The cut and the deletion set come
+out of the same average in two different ways, which is why their savings
+differ.
+
+\subsection{Vertices with masses}
+
+Our proof works triple by triple, so it costs nothing extra to give the
+vertices weights, and the result is a more general theorem.
+Assign each vertex $i$ a real mass $z_i\ge0$ and each pair $ij$ the price
+$z_i z_j$. Use subscripts $z$ for the corresponding total prices and
+minimum deletion price. The minimum $\beta_z$ is attained since the
+arc set is finite and deleting every arc is feasible. A deletion of
+price zero must still destroy every directed cycle.
+Write $Z_i$ for the nonneighbors of $i$ other
+than itself, and put
+\[
+ W=\sum_i z_i,\qquad I_i=z_i\sum_{j\in Z_i}z_j,\qquad
+ H=\sum_i z_i I_i
+   =\sum_{\{i,j\}\ {\rm hole}}z_i z_j(z_i+z_j).
+\]
+Thus $\sum_i I_i=2\gamma_z$. A single hole with masses $2,3$ gives
+$\gamma_z=6$ and $H=30$. All terms in the finite estimates have degree
+three in the masses.
+
+\begin{theorem}[Product weights]\label{thm:weighted}
+For $n\ge2$ some proper ordered cut satisfies
+\begin{equation}\label{eq:wcut}
+ 492W e_z+27H\le346W u_z .
+\end{equation}
+At every order,
+\begin{equation}\label{eq:wfeed}
+ 246W\beta_z+100H\le173W\gamma_z,\qquad
+ 246\beta_z\le173\gamma_z .
+\end{equation}
+\end{theorem}
+
+Properness refers to vertices. Either side may have zero mass.
+Taking $z_i=1$ gives $W=n$ and $H=2\gamma$. This proves
+\eqref{eq:feedback} and gives $27$ in place of $109$ in
+\eqref{eq:cut}. The main text proves Theorem~\ref{thm:weighted}, and
+Appendix~\ref{sec:majority} improves the unit cut.
+
+\subsection{One averaged inequality}
+
+Write $t=p/q$, $\lambda=q/p$ and $\mu=\lambda-1$. Our slope is
+$p/q=173/246$, so $\mu=73/173$, and the combinations $3p-2q=27$ and
+$2p-q=100$ are the two savings in Theorem~\ref{thm:weighted}. The same
+proof runs at two auxiliary slopes, one of which needs no transfer.
+We call the three choices of constants \emph{rows} and list them in
+Appendix~\ref{sec:rows}. All terminating decimals in the
+proof denote exact rationals.
+
+At vertex $i$ put its in-neighbors $N_i^-$ on the left and its
+out-neighbors $N_i^+$ on the right. Split $Z_i$ between the sides.
+Call the resulting outer sets $L_i,T_i$. Either may be empty.
+Define the outer cost
+\[
+ C_i=\lambda e_z(T_i,L_i)-u_z(L_i,T_i).
+\]
+The pivot is still unassigned. We seek choices satisfying
+\begin{equation}\label{eq:target}
+ \sum_i z_i C_i\le\mu H .
+\end{equation}
+
+\begin{lemma}\label{lem:extract}
+Suppose \eqref{eq:target} holds on every induced subgraph at one of the
+three slopes. Then some proper cut for $n\ge2$ satisfies
+\begin{equation}\label{eq:generalcut}
+ 2qW e_z+(3p-2q)H\le2pW u_z .
+\end{equation}
+At all orders there is a feedback arc set of price $D$ satisfying
+\begin{equation}\label{eq:generalfeed}
+ qWD+(2p-q)H\le pW\gamma_z,\qquad qD\le p\gamma_z .
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $H=0$ then $\gamma_z=0$ and the positive support is a tournament.
+Every two-step path there forces its forward shortcut, so this
+tournament is transitive. Delete all arcs touching a zero mass for
+price zero. For $n\ge2$, isolate a zero-mass vertex if available,
+otherwise put a source alone on the left. Both crossing prices vanish.
+This also handles $W=0$ and gives the feedback conclusion for $n=0,1$.
+
+Assume $H>0$, so $W>0$. A fair placement of $i$ creates no backward
+arc and separates each incident hole half the time. Thus
+\[
+ \sum_i z_i(C_i-I_i/2)\le-(1/2-\mu)H .
+\]
+Some positive-mass pivot has expected cost at most
+$-(1/2-\mu)H/W<0$. The cheaper placement meets this threshold.
+An empty side would give zero, so this cut is proper. Multiplying by
+$2pW$ gives \eqref{eq:generalcut}.
+
+For feedback, place $i$ between the two blocks. All incident holes
+now cross, so $\sum_i z_i(C_i-I_i)\le-(1-\mu)H$.
+Selecting a pivot anew gives, with $U_i=u_z(L_i,T_i)+I_i$,
+\begin{equation}\label{eq:singleton}
+ qW e_z(T_i,L_i)+(2p-q)H\le pW U_i .
+\end{equation}
+Order the two smaller induced subgraphs recursively, using only the
+uniform conclusion of \eqref{eq:generalfeed} for each. Their hole
+prices sum to $\gamma_z-U_i$. The additional deletion price is at
+most $p(\gamma_z-U_i)/q$. Multiplying this inequality by $qW$ and
+adding \eqref{eq:singleton} gives the finite bound, hence also the
+uniform one. The saving comes entirely from the first split.
+
+More explicitly, give the children rational ranks in $[0,1]$ by
+induction, rescale them into $[0,1/3]$ and $[2/3,1]$, and give $i$
+rank $1/2$. In the zero-hole-price case rank the positive tournament
+in order and assign arbitrary ranks in $[0,1]$ to the rest.
+Delete all arcs whose ranks fail to increase strictly, including ties.
+The surviving ranks exclude any positive-length closed walk.
+This construction also works with empty children.
+\end{proof}
+
+The two conclusions count different holes. The cut is charged only for the
+holes that cross, whereas the deletion bound counts them all, and
+Appendix~\ref{sec:counts} shows on six vertices why it must.
+
+\section{One sampled hole and a common sign}\label{sec:experiment}
+
+This section computes the expected cost of our random placement and writes
+the average in \eqref{eq:target} as a sum over triples of vertices. The
+result, \hyperlink{master-start}{\textup{(\ref*{eq:master})}}, is what makes the rest of the proof
+possible: it remains only to check that no triple contributes a
+positive amount.
+
+Two numbers govern the placement. They say how strongly the shared sign moves
+a nonneighbor that hits and one that misses, and moving two vertices together
+makes an arc between them less likely to go backwards, but also makes a hole between them
+less likely to cross. Two vertices with balanced
+path counts can receive the same fluctuation when both pass a common
+test, and opposite fluctuations when only one passes. Call the two
+amplitudes $a$ (hit) and $d$ (miss). For an arc, two hits must suppress
+the probability of a backward placement. This will require
+$a^2\ge(9\mu-3)/\lambda$.
+For three holes we want a single hit to cost no more than a double
+miss, requiring $d(a+d)\ge2\mu$. Increasing either amplitude raises
+$2\mu+a^2/2+d^2$, which we must bring below $3/2$ or offset by another
+saving.
+
+At our slope these demands cannot quite be met together. We take
+$a=.74905$ and $d=.61757$. The slack in $d(a+d)\ge2\mu$ is then less than
+$.00006$, while $2\mu+a^2/2+d^2$ exceeds $3/2$ by more than $.0058$.
+The transfer must pay for this excess. It uses a transfer weight
+$\theta=.0179$ and a reserve $\rho=.21$, and we keep a small margin
+$\eta=.00004$ on every triple with at least two holes. Without transfer
+all three vanish, and we take $a=.744$ and $d=.6179$ there.
+
+\subsection{Paths and rectangles}
+
+Measure sets of vertices by mass and ordered pairs by product mass,
+denoted in both cases by $\|\cdot\|$. At pivot $i$ let
+\[
+ \G_i=\{(v,w)\in N_i^-\times N_i^+:\{v,w\}\text{ is a hole}\},
+ \qquad g_i=\|\G_i\|.
+\]
+No arc goes from $N_i^+$ to $N_i^-$, since it would close a triangle.
+Put $\paths_{ij}=\{v:i\to v\to j\}$ and $m_{ij}=\|\paths_{ij}\|$.
+For $j\in Z_i$ we have
+$\rect_{ij}=\paths_{ji}\times\paths_{ij}\subseteq\G_i$.
+Indeed $(v,w)$ in the rectangle gives $v\to i\to w$ and $w\to j\to v$.
+The endpoints are distinct by asymmetry and either arc between them
+would close a triangle. The same pair $(v,w)$ thus serves as a test for
+every nonneighbor $j\in Z_i$ at once, as in Figure~\ref{fig:pivot}.
+
+\renewcommand{\eqlinkraise}{1.5\baselineskip}%
+For this ordered hole write $m=m_{ij}$, $\ell=m_{ji}$ and define
+\begin{equation}\label{eq:variables}
+ x_{ij}=\frac{m-\ell}{m+\ell},\qquad
+ w_{ij}=\frac{2m\ell}{m+\ell},\qquad
+ r_{ij}=\frac{\|\rect_{ij}\|}{g_i}=\frac{m\ell}{g_i}.
+\end{equation}
+\renewcommand{\eqlinkraise}{\baselineskip}%
+All ratios with zero denominator in the experiment are defined to be
+zero. In particular $g_i=0$ forces $m\ell=0$, though $x_{ij}$ may
+be nonzero. We have $|x_{ij}|\le1$, $0\le r_{ij}\le1$ and
+\begin{equation}\label{eq:identity}
+ x_{ji}=-x_{ij},\qquad w_{ji}=w_{ij},\qquad
+ w_{ij}^2=g_i r_{ij}(1-x_{ij}^2).
+\end{equation}
+The last identity uses $(m+\ell)^2-(m-\ell)^2=4m\ell$.
+Here $x_{ij}$ is the bias of $j$ and $r_{ij}$ its hit rate.
+Reversing the ordered hole preserves the area of its rectangle but
+can change the denominator in the hit rate.
+
+\subsection{The conditional choices}
+
+Choose one pair $\omega$ from $\G_i$ proportionally to product mass.
+If $g_i=0$, even if the set is nonempty, use the dummy $(i,i)$.
+Independently draw a fair sign $\sigma\in\{-1,1\}$. Set $b=2\mu/\lambda$,
+$P(x)=(1+bx)/2$ and $M(x)=1-x^2/2$. For every $j\in Z_i$ use
+the same pair and the same sign, with
+\[
+ c_j(\omega)=
+ \begin{cases}
+  a & \omega\in\rect_{ij},\\
+  -d & \omega\notin\rect_{ij},
+ \end{cases}
+ \qquad
+ \pi_j=P(x_{ij})+\sigma c_j(\omega)M(x_{ij})/2 .
+\]
+Conditionally on these draws, put vertices independently on the right
+with probabilities $\pi_j$. The forced probabilities on $N_i^-,N_i^+$
+are $0,1$ respectively. Since $d<a$ and
+$b|x|+aM(x)\le a+b^2/(2a)<1$ in all three rows, these are legal choices.
+The dummy misses every rectangle and still uses the shared sign.
+
+For distinct $j,k\in Z_i$ abbreviate
+\[
+ x=x_{ij},\quad y=x_{ik},\quad r=r_{ij},\quad s=r_{ik},\quad
+ J_i=\frac{\|\rect_{ij}\cap\rect_{ik}\|}{g_i}.
+\]
+The double-hit probability $J_i$ depends on the triple.
+The probabilities of two, one and zero hits are
+$J_i,r+s-2J_i,1+J_i-r-s$. Write
+\begin{align*}
+ Q&=x^2+y^2,\qquad \Omega=M(x)M(y),\\
+ \Gamma_i&=\Omega\,\E_\omega[c_jc_k]
+ =\Omega\big[J_i a^2-(r+s-2J_i)ad+(1+J_i-r-s)d^2\big].
+\end{align*}
+Averaging over the sign gives probability $P(x)P(y)+\Gamma_i/4$ for
+both vertices to go right. Hence
+\begin{align}
+ \Prob_i(j\in T_i,k\in L_i)&=P(x)(1-P(y))-\Gamma_i/4,\label{eq:back}\\
+ \Prob_i(j,k\text{ separated})&=(1-b^2xy-\Gamma_i)/2.\label{eq:sep}
+\end{align}
+Positive $\Gamma_i$ helps an arc and hurts a hole. We will use
+\begin{equation}\label{eq:mod}
+ 0\le1-Q/2\le \Omega\le1-3Q/8\le1 ,
+\end{equation}
+since $\Omega=1-Q/2+x^2y^2/4$ and $2x^2y^2\le Q$.
+
+At pivot $0$ of the unit four-cycle, the only sample $(3,1)$ hits
+$\rect_{02}$. Vertex $2$ has bias zero and conditional probability
+$(1+\sigma a)/2$. For a dummy example add a vertex $i$ with just
+$0\to i\to1$, retaining $0\to1$. The unique path through $i$ has
+adjacent ends. Both $2$ and $3$ miss, so both respond to $-d\sigma$.
+
+The conditional expectation of $C_i$ is the polynomial
+\begin{equation}\label{eq:cost}
+ \lambda\sum_{v\to w}z_v z_w\pi_v(1-\pi_w)
+ -\sum_{v}\sum_{w\in Z_v} z_v z_w\pi_v(1-\pi_w),
+\end{equation}
+where all indices exclude $i$. A separated hole contributes once.
+The diagonal is zero, so this is affine separately in each free
+probability. Choose draws costing at most the average, then round
+one free probability at a time to the cheaper endpoint. This keeps
+all forced vertices in place and realizes cost at most $\E C_i$.
+
+\subsection{Collecting the costs}
+
+To see what each pivot pays, fix an unordered triple
+$\mathcal T=\{i,j,k\}$. At each of its vertices take the expected
+cost of the opposite pair, with the common mass factor
+$z_{\mathcal T}=z_i z_j z_k$ suppressed. Denote the three entries
+by $\mathbf c(\mathcal T)$ in pivot order $i,j,k$.
+For a hole $ij$ abbreviate $P_{ij}=P(x_{ij})$, so $P_{ji}=1-P_{ij}$.
+Write $\chi_i$ for the right-left probability in \eqref{eq:back}
+and $\zeta_i$ for the separation probability in \eqref{eq:sep},
+using $j,k$ in that order and rotating the indices at other pivots.
+Up to relabeling the five possibilities give the following rows.
+\begin{align*}
+ i\to j\to k,\ i\to k & &\mathbf c(\mathcal T)&=(0,0,0),\\
+ j\leftarrow i\to k\ \text{or}\ j\to i\leftarrow k,\ jk\ \text{a hole} & &
+ \mathbf c(\mathcal T)&=(0,0,0),\\
+ i\to j\to k,\ ik\ \text{a hole} & &
+ \mathbf c(\mathcal T)&=(\lambda(1-P_{ik}),-1,\lambda P_{ki}),\\
+ j\to k\ \text{only} & &
+ \mathbf c(\mathcal T)&=(\lambda\chi_i,-P_{ij},-(1-P_{ik})),\\
+ \text{no arcs} & &
+ \mathbf c(\mathcal T)&=(-\zeta_i,-\zeta_j,-\zeta_k).
+\end{align*}
+For a transitive triangle the opposite arc can never go backwards.
+A fork puts its leaves together at the center and forces the center
+to the safe side at either leaf. On an open path the middle pivot
+separates the missing ends, while either endpoint pays for the opposite
+arc if the other end chooses the wrong side. With only $j\to k$,
+pivot $j$ forces $k$ right, so the opposite hole crosses when $i$
+goes left, with probability $1-P_{ji}=P_{ij}$. At $k$ the crossing
+probability is $P_{ki}=1-P_{ik}$. The independent triple has only
+hole credits. No repeated vertex contributes to the outer cost.
+
+Sum the path line first. The middle pivots contribute
+$-\sum_i z_i g_i$. At endpoint $i$ with opposite endpoint $j\in Z_i$,
+both directions of paths together cost, after removing $z_i z_j$,
+\begin{equation}\label{eq:bill}
+ \lambda[(1-P(x_{ij}))m+P(x_{ij})\ell]
+   =(1-\mu)(m+\ell)/2+2\mu w_{ij},
+\end{equation}
+where $m=m_{ij}$ and $\ell=m_{ji}$. This uses $\lambda b=2\mu$
+and $(m+\ell)(1-x_{ij}^2)=2w_{ij}$.
+Count each open path first by its middle vertex, then by its
+ordered endpoints. With the same product of three masses we get
+\[
+ \sum_i z_i g_i=\sum_i\sum_{j\in Z_i}z_i z_j m_{ij}
+ =\frac12\sum_i\sum_{j\in Z_i}z_i z_j(m_{ij}+m_{ji}).
+\]
+Thus the first term of \eqref{eq:bill} leaves
+$-\mu\sum_i z_i g_i$ of the middle pivots' contribution.
+
+For the remaining path term put
+\[
+ f_{ij}=1-\theta(r_{ij}-r_{ji}),\qquad R_{ij}=r_{ij} f_{ij}^2,\qquad
+ V_i=\sum_{j\in Z_i}z_j f_{ij}w_{ij}.
+\]
+Since $f_{ij}+f_{ji}=2$ and $w_{ij}=w_{ji}$, the path and forced costs
+sum exactly to $\mu\sum_i z_i(2V_i-g_i)$. For $\theta=0$ nothing moves.
+Otherwise we transfer part of the cost from the end with the higher
+hit rate to the other end. Only after this cancellation do we square,
+using
+\[
+ 2V_i-g_i=V_i^2/g_i-(V_i-g_i)^2/g_i.
+\]
+If $g_i=0$, then every $w_{ij}$ vanishes by \eqref{eq:identity},
+so $V_i=0$. We take both quotients to be zero in this case.
+
+\paragraph{The diagonal of the square.}
+Unlike \eqref{eq:cost}, this square has a diagonal. We need
+\begin{equation}\label{eq:adjust}
+ r(1-\theta)^2\le R_{ij}\le r+2\theta(1-r)\le1 .
+\end{equation}
+Indeed $1-\theta\le f_{ij}\le1+\theta(1-r)$, and subtracting
+$r[1+\theta(1-r)]^2$ from $r+2\theta(1-r)$ leaves
+$\theta(1-r)^2(2-\theta r)\ge0$. The diagonal contributes
+\[
+ \mu\sum_i\sum_{j\in Z_i} z_i z_j^2 R_{ij}(1-x_{ij}^2)\le\mu H .
+\]
+Here we reverse the ordered holes to sum $z_i z_j^2$.
+These are generally different from the individual terms $z_i^2z_j$
+in $H$.
+
+For $\{j,k\}\subseteq Z_i$ with $j\ne k$, the two cross terms
+together, after removing $z_i z_j z_k$, are
+\begin{equation}\label{eq:charge}
+ A_i=2\mu X f_{ij}f_{ik},\qquad X=w_{ij}w_{ik}/g_i,\qquad
+ X^2=rs(1-x^2)(1-y^2).
+\end{equation}
+By twice using the arithmetic-geometric mean inequality,
+\begin{equation}\label{eq:bias}
+ A_i\le\mu(R_{ij}+R_{ik})(1-Q/2).
+\end{equation}
+
+\subsection{The master inequality}
+
+Only a pivot missing both other vertices can contribute
+\eqref{eq:charge}. Add this term once, including both orders, to
+the corresponding entry of the last two lines above. Their totals are
+\begin{align}
+ \mathcal E(\mathcal T)&= A_i+\lambda[P(x)(1-P(y))-\Gamma_i/4]-P(x)-(1-P(y))
+   &&\text{(one arc)},\label{eq:one}\\
+ \mathcal E(\mathcal T)&=\sum_{\rm cyc}\big[A_i-(1-b^2xy-\Gamma_i)/2\big]
+   &&\text{(no arcs)}.\label{eq:ind}
+\end{align}
+Recompute the local variables at each pivot in the cyclic sum.
+The first two lines vanish and the entire path line has entered
+$2V_i-g_i$, so set $\mathcal E=0$ in those three cases. Restoring
+the masses and writing the \hypertarget{master-start}{diagonal} as its upper bound minus its
+deficit gives
+\begin{equation}\label{eq:master}
+\begin{aligned}
+ \sum_i z_i\E C_i
+ &=\mu H-\mu\sum_i z_i(V_i-g_i)^2/g_i \\
+ &\quad-\mu\sum_i\sum_{j\in Z_i}z_i z_j^2
+      [1-R_{ij}(1-x_{ij}^2)]
+      +\sum_{|\mathcal T|=3}z_{\mathcal T}\mathcal E(\mathcal T).
+\end{aligned}
+\end{equation}
+In particular $\mathcal E(\mathcal T)\le0$ suffices for \eqref{eq:target}.
+For later use we will prove a little more. For each center $i\in\mathcal T$
+with both other vertices in $Z_i$ put
+$\Delta_i(\mathcal T)=\eta(1-(r+s)/2)$. We claim
+\begin{equation}\label{eq:margin}
+ \mathcal E(\mathcal T)+\sum_{\rm centers} \Delta_i(\mathcal T)<0
+ \qquad\text{whenever $\mathcal T$ has at least two holes.}
+\end{equation}
+
+\section{What one sample and one sign can do}\label{sec:plain}
+
+This section proves the triple inequality \eqref{eq:margin} as far as one
+sample and one sign can carry it. Triples with one arc cause no trouble,
+and their estimate is final. Triples with no arcs set the limit. Without
+transfer they give the first proposition below, and the second shows that no
+other fixed shared law that sees only hits and misses would reach $173/246$ through the same tests.
+
+\begin{proposition}\label{prop:plain}
+Equations~\eqref{eq:generalcut} and~\eqref{eq:generalfeed} hold for
+$p/q=10000/14207$ with $\theta=0$.
+\end{proposition}
+
+\subsection{One arc}
+
+We prove the one-arc estimate simultaneously for all three rows. It needs
+to know how far apart two biases can be when both vertices often hit.
+Keeping the intersection in Peng and Wu's unit-mass estimate
+\cite[Lemma~3.1, (4)]{pw} lets us replace the defect $2-r-s$
+by $1-J_i$ for product masses.
+
+\begin{lemma}[Overlap]\label{lem:overlap}
+For $\delta=|x-y|$ and $\xi=1-J_i$ one has $4\delta\le \xi(2+3\delta)$.
+\end{lemma}
+\begin{proof}
+If $J_i=0$ this says $\delta\le2$. Otherwise put $J=J_i$, $g=g_i$.
+Order the positive path masses $(m,\ell),(m',\ell')$ so that
+$A_\times=m\ell'\ge B_\times=m'\ell$. With $K=mm'+\ell\ell'$ we have
+\[
+ \delta=\frac{2(A_\times-B_\times)}{A_\times+B_\times+K},
+ \qquad K^2\ge4A_\times B_\times .
+\]
+The intersection fits in the product of the first row set and the
+second column set, so $Jg\le\ell m'=B_\times$. The union fits in $\G_i$.
+Thus the two rectangle areas sum to at most $(1+J)g$ and have
+product $A_\times B_\times$, giving
+\[
+ 4A_\times B_\times\le(1+J)^2g^2,\qquad
+ (2J)^2 A_\times\le(1+J)^2 B_\times .
+\]
+To convert these inequalities into a bound for $\delta$, put
+$\varphi=1+J$ and $\psi=2J$. The identity
+\begin{align*}
+ & (\varphi-\psi)^2 A_\times B_\times-(\psi A_\times-\varphi B_\times)^2\\
+ &\qquad=(A_\times-B_\times)(\varphi^2 B_\times-\psi^2 A_\times)\ge0
+\end{align*}
+gives $2(\psi A_\times-\varphi B_\times)\le(1-J)K$ by
+$2\sqrt{A_\times B_\times}\le K$. Rearranging yields
+\[
+ (1+3J)(A_\times-B_\times)\le(1-J)(A_\times+B_\times+K).
+\]
+Divide by $A_\times+B_\times+K$ and substitute $\xi=1-J$ to obtain
+$(4-3\xi)\delta\le2\xi$.
+\end{proof}
+
+Put $\xi=1-J_i$ and $\delta=|x-y|$. By \eqref{eq:mod},
+$\Gamma_i\ge(1-\xi)a^2(1-Q/2)-\xi ad$. Since $r+s\le1+J_i$,
+\eqref{eq:adjust} gives $R_{ij}+R_{ik}\le2-(1-2\theta)\xi$.
+In \eqref{eq:one} the coefficient of $x-y$ is $(\lambda-2)b/4$.
+Using \eqref{eq:bias} and $-xy\le Q/2$ gives
+\begin{align*}
+ \mathcal E(\mathcal T)&\le K_0-K_1\xi+K_2\delta-\mathcal B(\xi) Q,\\
+ K_0&=(9\mu-3-\lambda a^2)/4,\qquad
+ K_2=\mu(1-\mu)/(2\lambda),\\
+ K_1&=\mu(1-2\theta)-\lambda(a^2+ad)/4,\\
+ \mathcal B(\xi)&=\mu(1-(1-2\theta)\xi/2)
+                   -\lambda((1-\xi)a^2+b^2)/8 .
+\end{align*}
+Direct substitution of each parameter row gives
+\[
+ K_0<0,\quad K_1-K_0-\eta>.0429,\quad K_2<.0858,\quad
+ \mathcal B(0)>.259,\quad\mathcal B(1)>.148 .
+\]
+Use $K_0\le K_0\xi$, $\Delta_i(\mathcal T)\le\eta\xi$ and $Q\ge\delta^2/2$.
+The first bound is strict if $\xi<1$, and the bound using
+$K_1-K_0-\eta$ is strict if $\xi>0$. It remains to show
+\[
+ \Phi(\xi)=.0429\xi-.0858\delta+
+        ((1-\xi)\cdot.259+\xi\cdot.148)\delta^2/2\ge0 .
+\]
+This is affine on $[4\delta/(2+3\delta),1]$, which contains $\xi$
+by Lemma~\ref{lem:overlap}. At $1$ the quadratic in $\delta$ is
+positive since $2\cdot.0429\cdot.148>.0858^2$. At the other endpoint
+multiplication by $2+3\delta$ gives
+$\delta^2(.0016+.1665\delta)\ge0$. This proves \eqref{eq:margin}
+for one arc.
+
+\subsection{Three holes}
+
+For the independent triple we first isolate what the hit probabilities
+alone imply.
+Set $h=\mu(1-\rho)(1-\theta)^2$. Write the charge bound in the form
+\begin{equation}\label{eq:reserve}
+ A_i\le\mu(r+s)-h(r+s)Q/2+\mu \Psi_i .
+\end{equation}
+Without transfer, \eqref{eq:bias} gives this with $\Psi_i=0$.
+We leave the last term visible because the transfer will turn its
+sum into a saving.
+
+For the three cyclic biases $x_{ij},x_{jk},x_{ki}$ the square of
+their sum is nonnegative. By antisymmetry this says
+$\sum_{\rm cyc}xy\le\sum_{\rm cyc}Q/4$. Thus in the \emph{sum}
+in \eqref{eq:ind} we may replace $b^2xy/2$ by $b^2Q/8$ for an upper
+bound. With $l$ the number of hits at $i$, $\E l=r+s$. Apart from
+$\mu \Psi_i-1/2$, we need to average
+\[
+ \mu l-hlQ/2+c_j c_k \Omega/2+b^2Q/8 .
+\]
+Each row below bounds this from above by its constant minus the last
+entry times $Q$, using \eqref{eq:mod}.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Hits $l$ & $c_jc_k$ & Constant & Coefficient subtracted\\
+\midrule
+$2$ & $a^2$ & $M_2=2\mu+a^2/2$ & $h-b^2/8$\\
+$1$ & $-ad$ & $\mu-ad/2$ & $h/2-ad/4-b^2/8$\\
+$0$ & $d^2$ & $M_0=d^2/2$ & $3d^2/16-b^2/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The negative product in the middle row requires the lower bound on
+$\Omega$. In every row of parameters $h>ad/2+b^2/4$, $3d^2/16>b^2/8$
+and $d(a+d)>2\mu$. Thus all coefficients subtracted are positive and
+$\mu-ad/2<M_0<M_2$. The average is at most $J_i M_2+(1-J_i)M_0$.
+Putting $\varepsilon=1-J_i-J_j-J_k$ gives
+\begin{equation}\label{eq:short}
+ \mathcal E(\mathcal T)\le M_2+2M_0-\tfrac32-(M_2-M_0)\varepsilon
+     +\mu\sum_{\rm cyc} \Psi_i .
+\end{equation}
+
+\paragraph{Why the joint probabilities sum to at most one.}
+We extend the second-incidence count in Peng and Wu's proof
+\cite[Lemma~3.2, pp.~5--6]{pw} to product masses and retain the
+intersection masses for the concentration bound in Lemma~\ref{lem:mass}.
+Write $\Xi_i=\|\rect_{ij}\cap\rect_{ik}\|=g_iJ_i$ and
+$\Xi_\Sigma=\Xi_i+\Xi_j+\Xi_k$. Within $\rect_{ij}$ a pair $(v,w)$
+contributes to $\Xi_i$ if $k\to v$ and $w\to k$.
+After reversing the pair it contributes to $\Xi_j$ if $v\to k$
+and $k\to w$. These two subrectangles are disjoint on both axes.
+Hence $\|\rect_{ij}\|\ge \Xi_i+\Xi_j$. At pivot $i$ add the bound for
+$\rect_{ik}$ and subtract the intersection once to get $g_i\ge \Xi_\Sigma$.
+The same holds cyclically. If $\Xi_\Sigma>0$, summing $J_i\le \Xi_i/\Xi_\Sigma$
+gives $\varepsilon\ge0$. Otherwise every $J_i$ vanishes.
+
+\begin{proof}[Proof of Proposition~\ref{prop:plain}]
+For $\mu=.4207$, $a=.744$, $d=.6179$, we have
+$2\mu+a^2/2+d^2=1.49996841<3/2$.
+Thus \eqref{eq:short} gives strict negativity with $\Psi_i=\eta=0$.
+Together with the one-arc estimate this proves \eqref{eq:margin}.
+Apply \hyperlink{master-start}{\textup{(\ref*{eq:master})}}, rounding and Lemma~\ref{lem:extract}.
+\end{proof}
+
+The value $1.49996841$ leaves almost no room below $3/2$. We next ask
+whether a better choice of shared randomness could go further.
+
+\subsection{No fixed shared law suffices}\label{sec:obstruction}
+
+For a wide class of laws the answer is no.
+Peng and Wu~\cite[\S6]{pw} discuss obstructions to independent
+choices and to a common threshold. Consider the more general rule
+that, at zero bias, uses a shared pair of centered random variables
+$X_1,X_0\in[-1,1]$, independent of the sample, for hits and misses.
+Given these variables and the sample, choose sides independently
+with right probabilities $(1+X_1)/2$ and $(1+X_0)/2$ respectively.
+Use the same law at every pivot and with every graph. Write
+$\mathsf{m}_{11}=\E X_1^2$, $\mathsf{m}_{10}=\E X_1X_0$, $\mathsf{m}_{00}=\E X_0^2$.
+Our rule is the case $X_1=a\sigma$, $X_0=-d\sigma$.
+
+\begin{proposition}\label{prop:obstruction}
+With $\theta=0$ no such law makes every residual in
+\eqref{eq:one} and \eqref{eq:ind} nonpositive at $\mu=35/83$ or
+any larger $\mu$.
+\end{proposition}
+\begin{proof}
+At zero bias replace $\Gamma_i$ in those formulas by the expected product
+of the two chosen fluctuations. In each test use unit masses and begin
+with the arcs
+\[
+ v\to i\to w,\qquad w\to j,\quad w\to k,\quad j\to v,\quad k\to v .
+\]
+Use only the extra arcs specified in each test. A triangle through $i$
+would need $w\to v$. After removing $i$, the only possible directed
+cycle in any test is the added four-cycle in the second. The biases
+used below all vanish. In particular the paths between $i$ and each
+of $j,k$ have one middle in each direction.
+
+\begin{enumerate}[leftmargin=*]
+\item Add $j\to k$. Both rectangles at $i$ consist of the sole
+sample $(v,w)$. The one-arc residual requires
+$2\mu+\lambda(1-\mathsf{m}_{11})/4\le1$, hence $\mathsf{m}_{11}\ge33/59$.
+\item Instead add $x\to j\to y\to k\to x$, both arcs from $w$ to
+$x,y$ and both from $x,y$ to $v$. Now $i,j,k$ are independent.
+The sample at $i$ still hits both rectangles. At $j$ the path holes
+are $(w,v),(x,y)$, one in each rectangle, and at $k$ they are
+$(w,v),(y,x)$. The charges are $2\mu,\mu,\mu$.
+Equation~\eqref{eq:ind} requires $4\mu+\mathsf{m}_{11}/2+\mathsf{m}_{10}\le3/2$.
+\item Instead add $255$ sources each pointing just to $j,k$.
+At either $j$ or $k$, one of $256$ samples hits the rectangle for
+$i$, and the other rectangle is empty. There is no two-step path
+between $j$ and $k$ in either direction. The only charge is $2\mu$
+at $i$, giving $2\mu+\mathsf{m}_{11}/2+(\mathsf{m}_{10}+255\mathsf{m}_{00})/256\le3/2$.
+\end{enumerate}
+All three requirements weaken on decreasing $\mu$ to $35/83$.
+Put $b_0=4(35/83)-3/2=31/166$. The second test gives
+$\mathsf{m}_{10}\le-\mathsf{m}_{11}/2-b_0$. One nonnegative square suffices to eliminate $\mathsf{m}_{00}$,
+since $\E(5X_1+6X_0)^2=25\mathsf{m}_{11}+60\mathsf{m}_{10}+36\mathsf{m}_{00}\ge0$. Thus
+\[
+ 2\mu+\frac{\mathsf{m}_{11}}{2}+\frac{\mathsf{m}_{10}+255\mathsf{m}_{00}}{256}
+ \ge \frac{70}{83}+
+ \frac{(1955/12)\mathsf{m}_{11}+424b_0}{256}
+ >\frac32 ,
+\]
+where the last step uses $\mathsf{m}_{11}\ge33/59$ from the first test.
+This contradicts the third test.
+\end{proof}
+
+At our slope $\mu=73/173>35/83$, so the obstruction applies there. The row
+without transfer has $\mu=.4207<35/83$ and escapes it.
+This test leaves open cancellations between different triples and laws
+using information beyond the hit and miss indicators. We take a third way
+and change the bookkeeping of the path costs.
+
+\section{The finished bound}\label{sec:transfer}
+
+This section completes the proof of Theorem~\ref{thm:weighted}, and with it
+the deletion bound and a first finite saving for one cut.
+Moving part of a path cost to the opposite pivot preserves its
+total before squaring. We now use the difference of the two hit
+rates to measure what this move saves after squaring.
+At both transferred slopes $M_2+2M_0>3/2$. The sign of
+\eqref{eq:short} is in doubt only when the sum of the three
+double-hit probabilities is close to one. We will show that in
+this case one pivot accounts for nearly all of that sum. We first
+explain how to save when the two ends of a hole have different
+hit rates.
+
+\subsection{Two kinds of differences}
+
+Write $r'=r_{ji}$ and $s'=r_{ki}$. The form
+$N(\ell_1,\ell_2)=r\ell_1^2+s\ell_2^2-2X\ell_1\ell_2$
+is positive semidefinite by \eqref{eq:charge}. Thus
+\[
+ N(1,1)\ge(r-s)^2/4,\qquad N(\ell_1,\ell_2)\le2(\ell_1^2+\ell_2^2).
+\]
+For the first inequality multiply $r+s-2X$ by $r+s+2X\le4$.
+For the second add $N(\ell_1,-\ell_2)\ge0$. Set $E=(1,1)$ and
+$\Delta=(f_{ij}-1,f_{ik}-1)$. Expanding $N(E/2+2\Delta)\ge0$ gives
+\[
+ N(E+\Delta)\ge\tfrac34 N(E)-3N(\Delta)
+ \ge\tfrac3{16}(r-s)^2-6\theta^2[(r-r')^2+(s-s')^2].
+\]
+Use $A_i/\mu=R_{ij}+R_{ik}-N(E+\Delta)$ with weight $\rho$ and
+\eqref{eq:bias} with weight $1-\rho$. Using the lower bound in
+\eqref{eq:adjust} in the negative term gives \eqref{eq:reserve} with
+$\nu=3\rho/16$ and
+\[
+ \Psi_i=R_{ij}+R_{ik}-r-s-\nu(r-s)^2
+       +6\rho\theta^2[(r-r')^2+(s-s')^2].
+\]
+Pair opposite directions using
+\[
+ R_{ij}+R_{ji}-r-r'=-[2\theta-\theta^2(r+r')](r-r')^2 .
+\]
+Each reversal pays for two perturbations. For $\alpha=.03435$ we have
+$2\theta-(2+12\rho)\theta^2>\alpha$, hence
+\begin{equation}\label{eq:budget}
+ \sum_{\rm cyc}\Psi_i\le
+ -\alpha\sum_{\rm cyc}(r_{ij}-r_{ji})^2
+ -\nu\sum_{\rm cyc}(r_{ij}-r_{ik})^2 .
+\end{equation}
+The first sum compares pivots at opposite ends of each hole.
+The second compares the two hit rates within a pivot.
+
+\subsection{Concentration of double hits}
+
+Both sums in \eqref{eq:budget} vanish when all the hit rates agree. The next
+lemma helps to exclude this when $\varepsilon$ is small, since one pivot then has
+a double-hit probability close to one.
+
+\begin{lemma}\label{lem:mass}
+Choose $i$ with largest raw intersection mass $\Xi_i$ before dividing
+by $g_i$. Then $1-J_i\le3\varepsilon/2$. This factor is best possible.
+\end{lemma}
+\begin{proof}
+Let $a_1=\Xi_i\ge a_2=\Xi_j\ge a_3=\Xi_k$ after relabeling, and write
+$\Xi_\Sigma=a_1+a_2+a_3$. If $a_2=a_3=0$, the other two probabilities vanish
+and $\varepsilon=1-J_i$. Otherwise the two opposite subrectangles
+of $\rect_{ij}$ also force both cross blocks in Figure~\ref{fig:boxes}.
+Their areas have product $a_1a_2$, so their sum is at least $2\sqrt{a_1a_2}$.
+This uses only product mass.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+ \fill[accent!13] (0,1.1) rectangle (3.3,2.6);
+ \fill[warm!13] (3.3,0) rectangle (5.6,1.1);
+ \draw[ink] (0,0) rectangle (5.6,2.6);
+ \draw[slate] (3.3,0)--(3.3,2.6) (0,1.1)--(5.6,1.1);
+ \node[above] at (1.65,2.6) {$w\to k$};
+ \node[above] at (4.45,2.6) {$k\to w$};
+ \node[left] at (0,1.85) {$k\to v$};
+ \node[left] at (0,.55) {$v\to k$};
+ \node[text=accent] at (1.65,1.85) {$\Xi_i$};
+ \node[text=warm] at (4.45,.55) {$\Xi_j$};
+ \node at (4.45,1.85) {$b_1$};
+ \node at (1.65,.55) {$b_2$};
+\end{tikzpicture}
+\caption{Rows and columns of $\rect_{ij}$ adjacent to $k$, grouped by
+direction. Vertices nonadjacent to $k$ are omitted on both axes. Both
+opposite blocks force the two cross blocks to fit in the same rectangle.
+The product of the cross areas is $b_1b_2=\Xi_i\Xi_j$.}
+\label{fig:boxes}
+\end{figure}
+
+Put $d_0=a_3(3a_2+a_3)/(a_2+3a_3)$. Then $a_3\le d_0\le\sqrt{a_2a_3}$ since
+$a_2(a_2+3a_3)^2-a_3(3a_2+a_3)^2=(a_2-a_3)^3$.
+Use $2a_2,2d_0,2d_0$ as lower bounds for the cross sums for
+$a_1a_2,a_1a_3,a_2a_3$, respectively. At the first pivot weaken $2d_0$ to $2a_3$.
+Taking the union of the two rectangles at each pivot as before gives
+\begin{align*}
+ g_i&\ge \underline{g_i}=\Xi_\Sigma+2a_2+2a_3,\\
+ g_j&\ge \underline{g_j}=\Xi_\Sigma+2a_2+2d_0,\qquad
+ g_k\ge \underline{g_k}=\Xi_\Sigma+4d_0.
+\end{align*}
+These bounds give
+\[
+ J_j+J_k\le a_2/\underline{g_j}+a_3/\underline{g_k}\le(a_2+a_3)/\underline{g_i}\le(1-J_i)/3 .
+\]
+\begingroup
+\lineskiplimit=3pt \lineskip=3pt
+For the middle inequality clear denominators. The difference
+$a_2(\underline{g_j}-\underline{g_i})\underline{g_k}-a_3(\underline{g_i}-\underline{g_k})\underline{g_j}$ multiplied by $a_2+3a_3$ is
+$2a_3(a_2-a_3)[2a_2\underline{g_k}-(a_2-a_3)\underline{g_j}]\ge0$, since
+$2\underline{g_k}-\underline{g_j}=\Xi_\Sigma-2a_2+6d_0\ge0$.
+The last inequality uses $\underline{g_i}-a_1=3(a_2+a_3)$ and $J_i\le a_1/\underline{g_i}$.
+Subtracting gives $\varepsilon\ge2(1-J_i)/3$.\par
+\endgroup
+\smallskip
+For sharpness take independent pivots $1,2,3$ and six vertices
+$v_i,w_i$. The only arcs are
+\[
+ v_i\to i\to w_i,\qquad
+ j\to v_i,\quad w_i\to j,\quad w_i\to v_j\quad(j\ne i).
+\]
+A directed triangle through $v_i$ must start with its only outgoing
+arc $v_i\to i$. The possible next vertices are $w_i$ and the $v_j$
+with $j\ne i$. None sends an arc to $v_i$, since $w_i\to v_i$ is
+absent and the only out-neighbor of $v_j$ is $j$.
+After deleting all three $v_i$, every remaining arc joins a pivot
+to a vertex in $\{w_1,w_2,w_3\}$. The underlying graph is therefore
+bipartite and contains no triangle.
+For unit masses the rows at $i$ are $v_i,w_j,w_k$ and the columns
+$w_i,v_j,v_k$ for distinct $i,j,k$. Only $w_j\to v_k,w_k\to v_j$
+are filled. The rectangle for $j$ is
+$\{v_i,w_j\}\times\{w_i,v_j\}$, and similarly for $k$.
+Thus $g_i=7$, $\Xi_i=1$ and $J_i=1/7$ cyclically.
+We get $1-J_i=6/7$ and $\varepsilon=4/7$.
+\end{proof}
+
+\subsection{Finishing the weighted bounds}
+
+If one pivot carries nearly all the double hits, the hit rates cannot agree
+around the triple, and \eqref{eq:budget} pays for the excess.
+Take $i$ from Lemma~\ref{lem:mass} and put
+\[
+ \Lambda=2(r+s)-r'-s'-r_{jk}-r_{kj}
+ =2(r-r')+2(s-s')+(r'-r_{jk})+(s'-r_{kj}).
+\]
+Since $r,s\ge J_i$, $r'+r_{jk}\le1+J_j$ and $s'+r_{kj}\le1+J_k$,
+\[
+ \Lambda\ge5J_i-3+\varepsilon\ge2-13\varepsilon/2 .
+\]
+The weaker $2-55\varepsilon$, using only $1-J_i\le11\varepsilon$,
+already suffices. The argument has room to spare, so the formal proof uses
+only this weaker bound, while the lemma records the best possible factor.
+Each of the four differences occurs up to sign in
+\eqref{eq:budget}. Set $c_*=.01409$. Complete squares using
+$-a_0 x^2\le-c_*\ell x+c_*^2\ell^2/(4a_0)$ for $a_0>0$ and the
+multipliers $2,2,1,1$. This gives
+\[
+ \sum_{\rm cyc}\Psi_i
+ \le-c_*\Lambda+c_*^2(2/\alpha+1/(2\nu))
+ \le c_*(55\varepsilon-1)
+\]
+because $c_*(2/\alpha+1/(2\nu))<1$. The three margins in
+\eqref{eq:margin} total at most $\eta(2+\varepsilon)$ by
+$r,s\ge J_i$ at each pivot. Thus \eqref{eq:short} proves the desired
+strict inequality provided
+\[
+ \mu c_*-(M_2+2M_0-3/2)>2\eta,\qquad M_2-M_0-55\mu c_*>\eta .
+\]
+Recall $\mu=73/173$, $a=.74905$, $d=.61757$, $\alpha=.03435$,
+$\nu=3\rho/16=.039375$ and $\eta=.00004$ for the main row, with
+$M_2=2\mu+a^2/2$ and $M_0=d^2/2$.
+Direct substitution gives $c_*(2/\alpha+1/(2\nu))<.9994$.
+Moreover $\mu c_*>.0059454$ and $M_2+2M_0-3/2<.0058614$, so
+the first left side exceeds $.000084$
+against $2\eta=.00008$. For the second,
+$M_2-M_0>.9$ and $55\mu c_*<.328$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:weighted}]
+We have proved \eqref{eq:margin} at $173/246$.
+Equation~\hyperlink{master-start}{\textup{(\ref*{eq:master})}} and rounding give \eqref{eq:target}
+on every induced subgraph. Apply Lemma~\ref{lem:extract} and
+minimize over feasible deletions. The main row gives the theorem.
+\end{proof}
+
+With unit masses the theorem is the deletion bound \eqref{eq:feedback} in
+full. For one cut it gives the numerator $27$, from a pivot that takes its
+side by a fair coin. Appendix~\ref{sec:majority} uses the margin in
+\eqref{eq:margin} to place the pivot opposite the majority, which raises
+$27$ to $109$ and completes the proof of Theorem~\ref{thm:unit}.
+
+\section{The four-cycle is the only equality case}\label{sec:equality}
+
+This section shows that the finite deletion bound cannot be improved at its
+own slope. The numerators $100$ and $200$ are the largest possible, and
+equality with a hole present singles out the directed four-cycle with equal
+masses. Apart from vertices of mass zero, the example that opened the paper is
+thus the only graph with a hole that attains the bound.
+
+\begin{proposition}[Limits on the corrections]\label{prop:ceiling}
+For any real $t$, a bound $\beta\le(t-c/n)\gamma$ valid at all
+orders $n\ge2$ requires $c\le4t-2$. A bound
+$W\beta_z+c' H\le tW\gamma_z$ valid for all such graphs and all
+nonnegative masses requires $c'\le2t-1$.
+For $1/2\le t\le1$, fix an integer $m\ge1$ and consider order $4m$.
+The ordered join of $m$ directed four-cycles has minimum $e-tu$
+equal to $1-2t$ over proper cuts.
+If every graph of that order admits a proper ordered cut with
+$e\le tu-c\gamma/n$, then $c\le4t-2$.
+\end{proposition}
+\begin{proof}
+The directed unit four-cycle needs one deletion and any single arc
+suffices. Substituting $\beta=1$, $\gamma=2$, $H=W=4$ gives
+$1\le2t-c/2$ and $4+4c'\le8t$. For the third take $m\ge1$ copies
+in order and put every arc from earlier to later copies. No directed
+cycle crosses copies, and $n=4m$, $\gamma=2m$. If $k$ copies are
+split, each has at least one backward arc and at most two crossing
+holes. Each pair of split copies also contributes an arc from the
+right side of the earlier copy to the left side of the later one.
+No hole joins different copies. For $k\ge1$ this gives
+\[
+ e-tu\ge k(1-2t)+\binom{k}{2}\ge1-2t .
+\]
+For $k=1$ the last inequality is an equality, and for $k\ge2$ it
+uses $2t-1\le1\le k/2$. At $k=0$ the cost is nonnegative, hence
+at least $1-2t$. In the first copy put $0,1$ on the left and $2,3$ on the
+right, and put all later copies on the right. This gives $e=1$ and
+$u=2$, attaining $1-2t$. Since $\gamma/n=1/2$, we get $c/2\le2t-1$.
+\end{proof}
+
+At $t=173/246$ the ceilings $2t-1$ and $4t-2$ are $100/246$ and $200/246$.
+So the deletion bounds in Theorems~\ref{thm:unit} and~\ref{thm:weighted}
+carry the best possible corrections across orders. For cuts a gap remains.
+At the main slope the best universal numerator in \eqref{eq:cut} lies
+between $109$ and $200$.
+
+\begin{proposition}[Equality for the attained minimum]\label{prop:equality}
+For $(p,q)\in\{(173,246),(83,118),(10000,14207)\}$, the minimum deletion
+price $\beta_z$ satisfies
+\[
+ qW\beta_z+(2p-q)H=pW\gamma_z
+\]
+exactly when $\gamma_z=0$ or the positive support induces a directed
+four-cycle of equal masses.
+\end{proposition}
+\begin{proof}
+Restrict to positive masses. This preserves $W,H,\gamma_z$ and
+$\beta_z$. Indeed, any feasible deletion restricts to one on the
+support, and any deletion there extends by deleting every arc
+touching a zero mass at no further cost.
+If $\gamma_z=0$, then $H=\beta_z=0$ by definition and the uniform bound.
+Suppose $\gamma_z>0$ and equality holds. Put
+$\Delta=\mu H-\sum_i z_i\E C_i\ge0$. Rounding at each pivot gives
+outer costs whose weighted sum is at most $\mu H-\Delta$.
+Crediting all incident holes at each singleton pivot reduces the sum
+to at most $-(1-\mu)H-\Delta$. Since $W>0$, some pivot therefore
+satisfies \eqref{eq:singleton} with $p\Delta$ subtracted from its
+right side. Applying the uniform bounds inside both children produces
+a feasible deletion of price $D$ with
+\[
+ qW\beta_z\le qWD\le pW\gamma_z-(2p-q)H-p\Delta .
+\]
+Equality for the minimum forces $\Delta=0$. All losses in
+\hyperlink{master-start}{\textup{(\ref*{eq:master})}} must vanish separately, since every remaining
+mass is positive. By \eqref{eq:margin} no triple has two
+or more holes. Thus the holes form a matching. Diagonal equality
+forces $x_{ij}=0$ and $r_{ij}=1$ at both ends of every hole by
+\eqref{eq:adjust} and $2\theta<1$. Without transfer we still have
+the strict bound \eqref{eq:margin} by the proof of
+Proposition~\ref{prop:plain}, and $\theta=0$ gives $R_{ij}=r_{ij}$.
+
+For a hole $ij$, $r_{ij}=1$ rules out a zero denominator in
+\eqref{eq:variables} and gives middle vertices in both directions.
+Every forward middle and every reverse middle form a hole by rectangle
+containment. The matching forces exactly one middle each way.
+These four vertices induce a directed four-cycle. An outside vertex
+is adjacent to all four. If it dominates one and loses to its successor,
+there is a directed triangle. Thus its direction is uniform around
+the cycle. Two such cycles sharing a vertex share its unique
+incident hole as a diagonal. Its two middle vertices are unique,
+so the cycles coincide. Together with the remaining singleton vertices they
+form blocks with uniform directions between them. Their tournament
+has no directed triangle and hence is transitive.
+
+For each diagonal the two middle vertices are the ends of the
+other diagonal. Zero path bias thus forces opposite masses on each
+cycle to agree.
+At a cycle vertex $i$ of mass $a_0$ whose two cycle neighbors have
+mass $b_0$, the sole path hole through $i$ joins its predecessor to its
+successor, so $g_i=b_0^2$. Its only nonneighbor $j$ has mass $a_0$,
+$w_{ij}=b_0$ and $f_{ij}=1$. Hence $V_i=a_0b_0$.
+The vanishing square loss forces $a_0=b_0$.
+Every cycle block requires one deletion and one suffices, since
+no directed cycle crosses blocks. A block of common mass $a_0$
+therefore contributes $a_0^2,2a_0^2,4a_0^3$ to $\beta_z,\gamma_z,H$,
+respectively. The slack is
+\[
+ pW\gamma_z-qW\beta_z-(2p-q)H
+   =(2p-q)\sum_{\rm cycles}a_0^2(W-4a_0).
+\]
+The multiplier is $100$ at $173/246$, $48$ at $83/118$ and $5793$
+without transfer.
+Since $\gamma_z>0$, there is at least one cycle block. Every summand
+is nonnegative and the sum vanishes exactly for a single such block
+with no additional positive vertices. This also proves sufficiency.
+\end{proof}
+
+Tightness of the three-block split alone would not suffice, as two joined
+four-cycles show in Appendix~\ref{sec:counts}.
+Appendix~\ref{sec:slopes} settles equality at every slope up to one, where
+new cases appear only at the endpoint.
+
+\section{What the method cannot do}\label{sec:limits}
+
+The conjectured coefficient is $1/2$ and ours is $173/246$. This section
+says what stops the present method short of $1/2$ and which questions that
+leaves. We have met one limit already: without
+transfer, no fixed shared law that sees only hits and misses passes our tests at this slope
+(Proposition~\ref{prop:obstruction}). Two further limits concern the scalar
+inequalities and the form of the partition.
+
+\subsection{Two more limits}
+
+Most of the decrease from $(2+\sqrt{22})/9$ to $173/246$ comes from the
+shared sample and sign, and the transfer adds about $.00063$. Better
+parameters would add very little. In Appendix~\ref{sec:tuning} we vary all of
+them and show that the scalar tests alone cannot give a
+coefficient below $.7030$, and with the one further estimate that our proof
+uses, none below $.7032$. This says nothing about other uses of the path
+geometry.
+
+The partition itself imposes a barrier that no choice of law can remove.
+Requiring a specified pivot's in-neighbors to lie left and its out-neighbors
+right restricts the choice of cut. A lower bound for cuts subject to such a
+lock need not hold for unrestricted cuts, even if one optimizes over the
+pivot. Substitute a directed four-cycle for each vertex of a directed
+four-cycle. On this graph Peng and Wu~\cite[\S6.3]{reed} report a best locked
+binary ratio of $17/29$ and an unrestricted bisection attaining $1/2$.
+Keeping the pivot in a singleton middle part changes the count of crossing
+holes, and the corresponding ratio is $17/30$~\cite{pw}. Every partition of
+our kind therefore has ratio at least $17/30$ on this graph. No choice of
+coupling can give $1/2$ by demanding that ratio or better at such a split on
+every graph.
+
+\subsection{Beyond the first split}
+
+A proof of the conjecture may still begin with an expensive cut if the
+two sides make up for it.
+In their companion paper, Peng and Wu~\cite[p.~14, ``Questions remaining'']{reed}
+ask whether a recursive argument tracking the missing pairs inside
+the two sides could prove the half bound. Without a restriction on the
+cut this is equivalent to the original conjecture.
+Indeed, over proper ordered cuts on $n\ge2$ vertices,
+\begin{equation}\label{eq:betacut}
+ \beta(S)=\min_{L,T}\{e(T,L)+\beta(L)+\beta(T)\}.
+\end{equation}
+For any cut, concatenate topological orders of the two parts after
+optimal deletions and delete all arcs from $T$ to $L$. Conversely,
+take $L$ to consist of the first vertex of a topological order after a
+minimum deletion on $S$. Every arc entering it from $T$ was deleted,
+as were at least $\beta(T)$ arcs within $T$. Thus even a singleton
+first part can attain the minimum.
+
+A more specific question is whether some proper cut
+\emph{satisfying \eqref{eq:cut}} always has
+\begin{equation}\label{eq:compensate}
+ e-u/2\le(\gamma(L)/2-\beta(L))+(\gamma(T)/2-\beta(T)).
+\end{equation}
+Here $\gamma(L)$ and $\beta(L)$ refer to the induced graph on $L$,
+and similarly for $T$. The left side of \eqref{eq:compensate} is the
+excess cost of the cut over half its crossing holes. The right side
+measures exactly how much the two optimal child deletions save
+against their half bounds. We ask for this balance on the \emph{same}
+cut that earns the finite saving in \eqref{eq:cut}. When each vertex misses
+at most one other, Appendix~\ref{sec:matching} finds such a cut, and it even
+reaches the numerator $200$.
+
+\subsection{Open questions}
+
+Whether $\beta\le\gamma/2$ holds for all 3-free graphs remains open. So do
+two questions about our own bounds. Does the best universal numerator for
+unit cuts at slope $173/246$, which lies between $109$ and $200$, reach the
+ceiling of Proposition~\ref{prop:ceiling}? And can cancellation between
+different triples, or a placement that sees more than hits and misses, get
+past Proposition~\ref{prop:obstruction} without transfer?
+
+The last question concerns the first cut. On the opening four-cycle, deleting the one backward arc suffices
+and both missing pairs cross the cut. For general graphs, even the
+best first cut can cost more than half its crossing holes.
+Our placement controls the first cost, while \eqref{eq:betacut}
+minimizes the total cost without constraining the first cut.
+Can we choose a cut that keeps the saving in \eqref{eq:cut} and
+leaves enough slack in its two children to cover the excess?
+
+\section{Lean formalization}\label{sec:lean}
+
+The formalization~\cite{software} proves
+Theorems~\ref{thm:unit} and~\ref{thm:weighted}, the characterization of
+equality in Proposition~\ref{prop:equality} and the obstruction of
+Proposition~\ref{prop:obstruction}. The graph may have any vertex type, and
+all counts are taken on a finite set. No cited estimate is required as a
+hypothesis of the final bounds. Version
+\texttt{v1.0.0} targets Lean \texttt{v4.36.0} with Mathlib pinned in the
+manifest. Appendix~\ref{sec:verification} matches the results with their
+declarations and lists the comparisons and examples that have no separate
+formal proof.
+
+\paragraph{Methods and verification.}
+The author directed AI systems that worked out most of the arguments and wrote the Lean proof.
+Trust reduces to the formal definitions and the
+Lean kernel with the standard axioms \codeword{propext},
+\codeword{Classical.choice} and \codeword{Quot.sound}.
+
+\appendix
+
+\section{Two auxiliary slopes}\label{sec:rows}
+
+The main text finishes its proof at $173/246$ and states some of its steps
+for two auxiliary slopes as well. This appendix lists
+the constants of all three rows, which the substitutions in
+Sections~\ref{sec:experiment} to~\ref{sec:transfer} use, finishes the proof
+at $83/118$ and states the
+bounds at the two slopes other than $173/246$. They serve for comparison,
+and Theorem~\ref{thm:unit} does not need them.
+
+\subsection{The constants}
+
+With $t=p/q$ the two savings in Lemma~\ref{lem:extract} are $3p-2q$ and
+$2p-q$.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & $p/q$ & $3p-2q$ & $2p-q$\\
+\midrule
+Without transfer & $10000/14207$ & $1586$ & $5793$\\
+Main estimate & $173/246$ & $27$ & $100$\\
+Comparison & $83/118$ & $13$ & $48$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The random placement uses the amplitudes $a,d$. The other three constants
+belong to the transfer.
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$p/q$ & $a$ & $d$ & Transfer $\theta$ & Reserve $\rho$ & Margin $\eta$\\
+\midrule
+$10000/14207$ & $.744$ & $.6179$ & $0$ & $0$ & $0$\\
+$173/246$ & $.74905$ & $.61757$ & $.0179$ & $.21$ & $.00004$\\
+$83/118$ & $.74905$ & $.61757$ & $.0179$ & $.21$ & $.0002$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the comparison slope the condition $a^2\ge(9\mu-3)/\lambda$ becomes
+$a^2\ge33/59$. The last two rows use the saving from the transfer to offset
+an excess of $2\mu+a^2/2+d^2$ over $3/2$.
+
+\subsection{The bounds without transfer}
+
+Proposition~\ref{prop:plain} says that for $n\ge2$ some proper cut satisfies
+$28414W e_z+1586H\le20000W u_z$.
+At every order the attained minimum satisfies
+\[
+ 14207\beta_z\le10000\gamma_z,\qquad
+ 14207W\beta_z+5793H\le10000W\gamma_z .
+\]
+Unit masses give numerators $1586$ for the fair cut and $11586$
+for deletion. The slope lies in the interval of Theorem~\ref{thm:interval},
+which therefore gives the same bounds, but only by way of the transfer.
+
+\subsection{Comparing the two starting slopes}
+
+The slope $83/118$, about $.70339$, corresponds to $\mu=35/83$.
+Proposition~\ref{prop:obstruction} rules out $83/118$ and all smaller
+slopes for the fixed laws it tests one triple at a time without transfer.
+We do not claim that $83/118$ is the best slope for such laws.
+
+\paragraph{The same proof at $83/118$.}
+Follow Section~\ref{sec:transfer} with the comparison row, and set $c_*=.014$
+for $83/118$. Direct substitution gives
+$c_*(2/\alpha+1/(2\nu))<.9994$ in this row too. The first left side exceeds
+$.00059$ against $2\eta=.0004$. For the second, $M_2-M_0>.9$ and
+$55\mu c_*<.328$. This proves \eqref{eq:margin} at $83/118$, which
+Proposition~\ref{prop:equality} and Appendix~\ref{sec:majority} also use.
+Equation~\hyperlink{master-start}{\textup{(\ref*{eq:master})}} and rounding give \eqref{eq:target}
+on every induced subgraph. Apply Lemma~\ref{lem:extract} and
+minimize over feasible deletions. The comparison row
+gives the following weighted estimates, with $n\ge2$ required for cuts.
+\[
+ 236W e_z+13H\le166W u_z,\qquad 118W\beta_z+48H\le83W\gamma_z .
+\]
+Unit masses give $96$ for feedback and $13$ for the cut.
+For $n\ge2$, the majority argument of Appendix~\ref{sec:majority} improves
+the cut to $118ne+53\gamma\le83nu$. Its numerator $53$ exceeds the value of
+about $52.35$ that Proposition~\ref{prop:majoritylines} gives there from
+$173/246$.
+
+Which majority bound is tighter depends
+on how many holes cross. At fixed counts the allowance for $e$ at
+$83/118$ minus that at $173/246$ is
+\[
+ \left(\frac{83}{118}-\frac{173}{246}\right)u
+ -\left(\frac{53}{118}-\frac{109}{246}\right)\frac{\gamma}{n}
+ =\frac{u-44\gamma/n}{7257}.
+\]
+The two cuts may differ.
+
+Theorem~\ref{thm:interval} and Proposition~\ref{prop:ceiling} show that the
+feedback corrections are sharp across orders at all three slopes. The pairs of coefficients $2p-q$ on $H$ for
+product prices and $4p-2q$ on $\gamma$ for unit prices are
+$(100,200)$ at $173/246$, $(48,96)$ at $83/118$ and
+$(5793,11586)$ at $10000/14207$. The optimal cut corrections at the two
+transferred slopes remain open. At $83/118$ the best universal numerator for
+unit cuts lies in $[53,96]$.
+
+\section{Every slope up to one}\label{sec:slopes}
+
+A smaller coefficient on $\gamma$ comes with a smaller finite saving. This
+appendix proves the whole tradeoff between $173/246$ and one, shows that at
+slope one a deterministic partition saves more, and finds all cases of
+equality for deletions. The tradeoff lets us compare our bounds with results
+stated at other slopes, such as Peng and Wu's in
+Appendix~\ref{sec:pwsum}.
+
+\subsection{Interpolating a minimum and selecting a cut}\label{sec:interval}
+
+\begin{theorem}[An interval of slopes]\label{thm:interval}
+Fix a real $t$ with $173/246\le t\le1$. For $n\ge2$ some proper cut satisfies
+\[
+ 2W e_z+(3t-2)H\le2tW u_z .
+\]
+At every order,
+\[
+ \beta_z\le t\gamma_z,\qquad W\beta_z+(2t-1)H\le tW\gamma_z .
+\]
+For unit masses this gives a proper cut for $n\ge2$ with
+$e\le tu-(3t-2)\gamma/n$, and at all orders
+\[
+ \beta\le t\gamma,\qquad n\beta+(4t-2)\gamma\le tn\gamma .
+\]
+\end{theorem}
+
+The minimum $\beta_z$ is the same at both endpoints. Cuts require
+more care. We interpolate the expected cost of one experiment
+and only then select the cut, which can depend on $t$.
+By Proposition~\ref{prop:ceiling} the feedback coefficients of $H$ and
+$\gamma$ are at each $t$ the best possible for bounds valid across orders.
+For unit cuts, ordered joins of directed four-cycles force the ceiling
+$4t-2$ at each order $4m$, $m\ge1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:interval}]
+First evaluate the outer cost at multiplier one. We will need this
+endpoint for two different laws. Use independent fair coins on $Z_i$,
+or keep the entire main experiment with its original probabilities.
+Both have right marginals $P_{ij}=(1+bx_{ij})/2$ on holes, with
+$b=0$ or $73/123$, respectively. Only the multiplier in the cost
+changes to one. Write
+\[
+ F(\lambda)=\sum_i z_i\E[\lambda e_z(T_i,L_i)-u_z(L_i,T_i)]
+\]
+for a fixed choice of law. We claim $F(1)\le0$ in either case.
+
+Use the five lines of Section~\ref{sec:experiment} before any
+squaring. The first two vanish and the last is nonpositive. With
+only $j\to k$, $\chi_i\le P_{ij}$ pays for the arc from the
+first hole credit, leaving the second credit unused. For paths from
+$i$ to $j$ with missing ends the sum per path is
+$2(1-P_{ij})-1=-bx_{ij}$. Pairing both directions between the same
+ends gives the total
+\[
+ -z_i z_j b\,\frac{(m_{ij}-m_{ji})^2}{m_{ij}+m_{ji}}\le0
+\]
+with value zero at zero denominator. This proves the claim.
+
+\textbf{Feedback.}
+Use the fair law at one. For any pivot and outcome, keep $i$ in
+the middle. The two optimal child deletions cost at most their
+internal hole prices by \eqref{eq:wfeed} on the children. Hence
+\[
+ \beta_z+I_i\le\gamma_z+e_z(T_i,L_i)-u_z(L_i,T_i).
+\]
+Take expectations and sum with weights $z_i$. This yields
+$W\beta_z+H\le W\gamma_z+F(1)\le W\gamma_z$.
+At $t_*=173/246$ we already have \eqref{eq:wfeed}.
+The slack $tW\gamma_z-W\beta_z-(2t-1)H$ is affine in $t$,
+so it is nonnegative throughout $[t_*,1]$.
+The uniform estimate follows from $\gamma_z\ge0$ and the main
+uniform bound, even when $W=0$.
+
+\textbf{Cuts.}
+Selecting separate cuts at the endpoints would lose the affine
+argument. For example, take the two abstract alternatives
+$(e,u)=(5,10),(29,40)$ with $\gamma/n=10$. Their respective
+allowances $tu-(3t-2)\gamma/n$ are $20-20t$ and $20+10t$.
+The first works at $173/246$ and the second at $1$, but neither
+works at $4/5$. These numbers illustrate the logic of selection
+without asserting that they describe the cuts of a graph.
+
+Use only the main law. Equation~\hyperlink{master-start}{\textup{(\ref*{eq:master})}} with
+\eqref{eq:margin} gives $F(246/173)\le(246/173-1)H$ before
+rounding. Since the probabilities stay fixed, $F$ is affine in
+the multiplier. Interpolating with $F(1)\le0$ gives
+$F(\lambda)\le(\lambda-1)H$ for $\lambda=1/t$.
+Merging the pivot fairly at every vertex subtracts $H/2$ from
+this sum. For $H>0$ some pivot and outcome therefore satisfy
+\[
+ \lambda e_z-u_z\le(\lambda-3/2)H/W<0 .
+\]
+This single choice at the requested slope is proper. Multiply by
+$2tW$ to obtain the weighted cut bound. For $H=0$ use the
+zero-price construction in Lemma~\ref{lem:extract}.
+Finally $W=n$ and $H=2\gamma$ for unit masses, which doubles
+the feedback correction and cancels the factor two in the cut.
+\end{proof}
+
+The upper endpoint for the stated feedback correction cannot move
+past one. On two isolated unit vertices the finite bound becomes
+$4t-2\le2t$, which fails for $t>1$.
+
+\subsection{What a single arc saves at slope one}\label{sec:onearc}
+
+At slope one we can do better by changing the experiment. Put every
+nonneighbor on the same side, opposite the pivot. Each triple with exactly
+one arc then contributes an extra saving to both the cut and the deletion
+bound.
+Write $J$ for the sum of $z_i z_j z_k$ over unordered triples
+spanning exactly one arc. The isolated vertex $i$ and the arc
+$j\to k$ specify the order uniquely. Thus masses $2,3,5$ in that
+order give $J=30$ and $H=2\cdot3\cdot5+2\cdot5\cdot7=100$.
+This triple mass is distinct from the double-hit probability $J_i$.
+
+The idea of the partition goes back to Chudnovsky, Seymour and Sullivan.
+Their proof of the coefficient one counts open paths in
+reverse~\cite[proof of Theorem~1.1]{css}, and our deterministic partition at
+a pivot is built on that count. We refine it by keeping what $H$ and $J$
+contribute exactly.
+
+\begin{proposition}\label{prop:onearc}
+For $n\ge2$ there is a proper cut with
+\[
+ W e_z+H+J\le W u_z .
+\]
+At every order $W\beta_z+H+J\le W\gamma_z$. More generally, for
+$173/246\le t\le1$,
+\[
+ W\beta_z+(2t-1)H+\frac{246t-173}{73}J\le tW\gamma_z .
+\]
+With unit masses the endpoint inequalities read
+$ne+2\gamma+J\le nu$ and $n\beta+2\gamma+J\le n\gamma$.
+\end{proposition}
+
+\begin{proof}
+Take $L_i^*=\{i\}\cup N_i^-$ and $T_i^*=S\setminus L_i^*$.
+Write $e_i^*,u_i^*$ for the backward and missing prices.
+We have the identity
+\[
+ \sum_i z_i(u_i^*-e_i^*)=H+J .
+\]
+Indeed the holes meeting the pivot give $H$. For any other
+crossing hole $jk$ with $k\to i$ and $j\in T_i^*$, either
+$i\to j$ or $ij$ is missing. In the first case $k\to i$ is a
+backward arc at pivot $j$. This correspondence is bijective,
+since any backward arc there starts outside the in-neighborhood
+and cannot start at an out-neighbor without closing a directed
+triangle. Rotation preserves the mass product. In the second
+case $j$ is isolated in the triple and we count its contribution
+to $J$ exactly once.
+
+If $H+J>0$, a pivot maximizing $u_i^*-e_i^*$ gives the required
+cut, which is proper by strict positivity. Otherwise use the
+zero-price case of Lemma~\ref{lem:extract}. For each pivot, order
+the two blocks consecutively after deleting arcs internally at
+cost at most their internal hole prices by \eqref{eq:wfeed}.
+This gives $\beta_z\le\gamma_z+e_i^*-u_i^*$ even for an empty
+block. Sum with weights $z_i$ and apply the identity. Interpolate
+this bound for the same minimum with \eqref{eq:wfeed}, giving
+weight $(246t-173)/73$ to the new endpoint.
+\end{proof}
+
+With Proposition~\ref{prop:ceiling} this makes $2$ the optimal coefficient
+on $\gamma/n$ for unit cuts at $t=1$.
+
+\paragraph{Sharpness for cuts.}
+Suppose $W(u_z-e_z)\ge aH+b'J$ is always possible.
+The unit directed four-cycle has $H=4$, $J=0$ and $u-e\le1$,
+so $a\le1$. Now fix $a=1$. On the unit directed five-cycle
+$H=10$ and $J=5$, one isolated vertex for each arc. A proper
+cut separates at most six pairs and at least two cycle arcs,
+at least one backward. Hence $u-e\le4-1=3$, with equality
+after the first two consecutive vertices. Thus $10+5b'\le15$,
+forcing $b'\le1$. This test concerns cuts alone. On the same
+five-cycle a single deletion suffices, leaving slack in the
+feedback inequality.
+
+\subsection{Equality throughout the interval}
+
+\begin{samepage}
+For $173/246\le t\le1$, consider
+\[
+ W\beta_z+(2t-1)H=tW\gamma_z .
+\]
+When $\gamma_z=0$ this always holds. Otherwise discard vertices
+of zero mass as in Proposition~\ref{prop:equality}. For $t<1$ equality holds exactly when
+the remaining graph is a directed four-cycle with all four
+masses equal. At $t=1$ the remaining graph must be either a pair of
+nonadjacent vertices or a directed four-cycle with opposite masses
+equal, and both possibilities give equality.\par
+\end{samepage}
+
+To see the change at one, use the pivot cuts of
+Proposition~\ref{prop:onearc}. Put $\mathsf{D}_i=u_i^*-e_i^*$ and let
+$\mathsf{G}_i=\gamma_z(L_i^*)+\gamma_z(T_i^*)$.
+Deleting the backward arcs and using \eqref{eq:wfeed} in both
+parts gives
+\[
+ \gamma_z-\beta_z-\mathsf{D}_i\ge (1-173/246)\mathsf{G}_i\ge0.
+\]
+The sum of the left sides with weights $z_i$ is
+$W(\gamma_z-\beta_z)-H-J$. If equality holds at $t=1$, the sum is $-J$,
+so $J=0$ and every $\mathsf{G}_i$ vanishes. Thus every hole crosses
+every pivot cut and $e_i^*=\beta_z$ for each $i$.
+
+The holes form a matching. Indeed, if $i$ misses $j$ and $k$,
+then $j,k\in T_i^*$ must be adjacent. Say $j\to k$.
+Now $i,k\in T_j^*$ form an internal hole. Fix a hole $ac$.
+Every other vertex separates its ends at its own pivot, hence
+lies on a two-step path between them. If there is such a vertex,
+say $a\to b\to c$, then $a\to b$ goes backwards at $c$.
+Thus $e_a^*=\beta_z>0$, forcing a path $c\to d\to a$.
+Any two middles in opposite directions miss each other by
+triangle exclusion. Matching makes both unique. Each pivot has a different backward arc of price $\beta_z$.
+Thus all four arc prices agree, forcing equal masses at opposite vertices.
+
+Conversely, for the pair we have $\beta_z=0$ and $H=W\gamma_z$.
+For cyclic masses $A,B,A,B$, one deletion costs $AB$ and
+$W(\gamma_z-\beta_z)=2(A+B)(A^2+B^2-AB)=H$.
+Below one the slack is affine in $t$ with positive weight on the
+slack at $173/246$. Proposition~\ref{prop:equality} therefore
+gives necessity, and its equality cases also give equality at one.
+
+\section{Putting the pivot opposite the majority}\label{sec:majority}
+
+This appendix completes the proof of Theorem~\ref{thm:unit} by raising the
+numerator for unit cuts at slope $173/246$ from $27$ to $109$. If you want
+only the coefficient $173/246$, you can skip it.
+A fair coin for the pivot ignores where the nonneighbors went. Letting the
+pivot respond to the shared sign gives the numerator $107$. Letting it see
+the realized sides gives $109$ by a longer argument, which uses the positive
+margin in \eqref{eq:margin}. The ceiling is $200$
+(Proposition~\ref{prop:ceiling}).
+
+\begin{proposition}\label{prop:majority}
+For unit masses and $n\ge2$, each listed numerator $c$ admits a
+proper cut with $qn e+c\gamma\le pn u$ at the indicated slope.
+The choices may differ.
+\[
+\begin{array}{c|ccc}
+ p/q & \text{fair} & \text{sign-biased} & \text{opposite majority}\\ \hline
+ 10000/14207 & 1586 & 6182 & \text{---}\\
+ 173/246 & 27 & 107 & 109\\
+ 83/118 & 13 & 83-70(61757/136662)>51 & 53
+\end{array}
+\]
+\end{proposition}
+\renewcommand{\eqlinkraise}{1.5\baselineskip}%
+\begin{proof}
+The fair column follows from Lemma~\ref{lem:extract}. Assume
+$\gamma>0$, since otherwise a tournament source suffices.
+Put $h_0=d/(a+d)$ in the chosen row. It is $6179/13619$
+without transfer and $61757/136662$ at both transferred slopes.
+Work with the random outer assignments before rounding.
+Encode right and left by $+1$ and $-1$. At pivot
+$i$ let $Y_j$ be the sign of $j\in Z_i$ and $Y=\sum_{j\in Z_i}Y_j$.
+Write $s_i=|Z_i|$. For $x=x_{ij}$ and $r=r_{ij}$,
+\[
+ y_j=\E[Y_j\mid\omega,\sigma]=bx+\sigma c_j M(x),\qquad
+ \E[\sigma Y_j]=(a+d)(r-h_0)M(x).
+\]
+Given the outer assignment, a pivot sign $\tau_i\in\{-1,1\}$ separates
+exactly $(s_i-\tau_iY)/2$ incident holes and creates no backward arc.
+The full cost $\lambda e-u$ is therefore $C_i-(s_i-\tau_iY)/2$.
+We compare two rules for choosing this single sign. Both require
+more information than the final estimate \eqref{eq:target} retains.
+
+\textbf{The cost before placement.}
+Sum \eqref{eq:margin} in \hyperlink{master-start}{\textup{(\ref*{eq:master})}}, discard the nonpositive
+square term and keep the diagonal exactly. With unit masses this gives
+\begin{equation}\label{eq:beforemajority}
+ \sum_i\E C_i\le
+ \sum_i\sum_{j\in Z_i}
+ \left[\mu R_{ij}(1-x_{ij}^2)
+       -\frac{\eta(s_i-1)}{2}(1-r_{ij})\right].
+\end{equation}
+Indeed $H=\sum_i s_i$ cancels the constant part of the diagonal
+deficit after multiplication by $\mu$. Each unordered pair $j,k$
+in $Z_i$ contributes
+$\eta[(1-r_{ij})+(1-r_{ik})]/2$ to the margin.
+For fixed $j$ there are $s_i-1$ choices of $k$. Thus the
+factor multiplying $(s_i-1)(1-r_{ij})$ is $0$, $1/50000$ or
+$1/10000$, respectively. No incident hole has yet been credited.
+
+\textbf{Sign-biased placement.}
+Choose the pivot independently of the other decisions given the draws,
+with $\E[\tau_i\mid\omega,\sigma]=-2\mu\sigma/(a+d)$.
+Since $2\mu<a+d$ in all three rows, the probability
+$(1-2\mu\sigma/(a+d))/2$ of going right lies strictly between zero and one.
+This rule separates the hole $ij$
+with probability $1/2+\mu(r-h_0)M(x)$. Subtract the diagonal
+in \eqref{eq:beforemajority} from these incident credits, leaving
+the margin for later. Pair $i,j$ with $j,i$. Since $x_{ji}=-x$,
+writing $r'=r_{ji}$ gives a saving per unordered hole of
+\begin{align*}
+ &1+\mu(r+r'-2h_0)M(x)-\mu(R_{ij}+R_{ji})(1-x^2)\\
+ &\quad=1-2\mu h_0+\mu x^2((r+r')/2+h_0)\\
+ &\qquad+\mu(1-x^2)[2\theta-\theta^2(r+r')](r-r')^2 .
+\end{align*}
+The last term is nonnegative, even with $\theta=0$.
+The sum of expected full costs is at most $-(1-2\mu h_0)\gamma$.
+Averaging over pivots gives a proper cut because the average is
+negative and a cut with an empty side costs zero.
+Multiplication by $pn$ gives numerator $p-2(q-p)h_0$. In row order,
+\[
+ 10000-8414\frac{6179}{13619}>6182,\quad
+ 173-146\frac{61757}{136662}>107,\quad
+ 83-70\frac{61757}{136662}>51 .
+\]
+In each transferred row $\mu h_0>.18$, so beyond the baseline
+$1-2\mu h_0$ we retain $.09x^2$ in each direction.
+
+\textbf{Opposing the realized majority.}
+For the two transferred rows choose $\tau_i$ so that
+$\tau_iY=-|Y|$, breaking ties arbitrarily.
+This separates $s_i/2+|Y|/2$ incident holes.
+The lower bound below on the gain $|Y|/2$ over fair placement
+already includes the common-sign gain.
+
+We use the following constants. The column $G$ is the extra saving
+we will retain per ordered hole. Write $\kappa=\eta/2$.
+\[
+\begin{array}{c|ccccc}
+ p/q & \kappa & N_0 & t_0 & \kappa(N_0-1) & G\\ \hline
+ 173/246 & 1/50000 & 546 & 24 & .0109 & .0058\\
+ 83/118 & 1/10000 & 188 & 277/20 & .0187 & .010
+\end{array}
+\]
+Fix the draws, put $s_0=s_i$, and in this paragraph let expectations
+be conditional. Write $m_0=\sum_j y_j$, $v_j=1-y_j^2$,
+$v_\Sigma=\sum_j v_j$ and $Q_2=v_\Sigma+m_0^2=\E Y^2$. Independence gives
+\[
+ \E Y^4=3(Q_2)^2-2m_0^4-8m_0\sum_j y_jv_j+4v_\Sigma-6\sum_j v_j^2 .
+\]
+Indeed the third and fourth centered moments of $Y_j$ are
+$-2y_jv_j$ and $4v_j-3v_j^2$. The mixed fourth moments of the
+centered sum contribute $6\sum_{j<k}v_jv_k$ in any indexing order.
+Since $|\sum_j y_jv_j|\le v_\Sigma$ and $8|m_0|\le3m_0^2+6$,
+\[
+ v_\Sigma^2\E Y^4\le3v_\Sigma^2(Q_2)^2+3m_0^2v_\Sigma^3+10v_\Sigma^3
+ \le(3s_0+10)(Q_2)^3.
+\]
+Here $v_\Sigma\le s_0$, $v_\Sigma\le Q_2$ and
+$3v_\Sigma Q_2^3-3v_\Sigma^2Q_2^2
+=3v_\Sigma m_0^2Q_2^2$.
+We claim
+\[
+ .177\,\E|Y|\ge \psi v_\Sigma,\qquad \psi=\kappa\max(0,N_0-s_0).
+\]
+For $v_\Sigma=0$ the right side vanishes, as it does for $s_0\ge N_0$.
+For $v_\Sigma>0$ and $s_0<N_0$ take $t_0$ from the table
+and $L_*=t_0Q_2/v_\Sigma$. Use
+\[
+ 2L_*^3|Y|-3L_*^2Y^2+Y^4=|Y|(|Y|-L_*)^2(|Y|+2L_*)\ge0 .
+\]
+Taking expectations and using the fourth moment bound gives
+\[
+ 2t_0^3\E|Y|\ge (3t_0^2-3s_0-10)v_\Sigma .
+\]
+The claim follows since
+\begin{align*}
+ &.177(3t_0^2-3s_0-10)-2t_0^3\kappa(N_0-s_0)\\
+ &\qquad=\begin{cases}
+ 2.16984+.02196s_0 & (173/246),\\
+ .1942624+.000348325s_0 & (83/118).
+ \end{cases}
+\end{align*}
+
+\textbf{Bounding the majority gain.}
+Rows with $s_0=0$ contribute nothing. Otherwise let
+$T_0=\kappa(N_0-1)-\psi$ and $B_0=T_0+.177\psi$. Then
+$0\le T_0\le\kappa(s_0-1)$ and $B_0\le\kappa(N_0-1)$.
+In the two rows $\mu+B_0$ is at most $73/173+.0109$ and
+$35/83+.0187$, respectively. Both are below $.323(a+d)$.
+Consequently
+\[
+ |Y|/2\ge\frac{\mu+B_0}{a+d}\sigma Y+.177|Y|.
+\]
+Take expectations first over the outer assignments, using
+$.177\,\E[|Y|\mid\omega,\sigma]\ge \psi v_\Sigma$, and then over the draws.
+The $\mu$ term supplies exactly the
+common-sign improvement above. This uses one placement of the pivot,
+so the fair credit $s_i/2$ enters only once. For the $B_0$ term use
+$(r-h_0)M(x)\ge r-h_0-.275x^2$. For the variance term use
+\begin{align*}
+ \E v_j&=1-b^2x^2-[d^2+(a^2-d^2)r]M(x)^2\\
+ &\ge .438+.177(1-r)-.07x^2 .
+\end{align*}
+Indeed $M(x)^2\le1-3x^2/4$, $1-a^2>.438$,
+$a^2-d^2>.177$ and $b^2-3d^2/4<.07$ for both $b=73/123$ and $35/59$.
+The additional saving per ordered hole beyond the paired baseline
+is at least
+\begin{align*}
+ &.09x^2+T_0(1-r)+B_0(r-h_0-.275x^2)
+       +\psi(.438+.177(1-r)-.07x^2)\\
+ &\qquad\ge .547B_0+.438\psi
+ \ge(.547\cdot.177+.438)\kappa(N_0-1)>G .
+\end{align*}
+Indeed $B_0=T_0+.177\psi$ cancels the $1-r$ terms. The coefficient
+of $x^2$ is at least $.09-(.275+.07)\cdot.0187>0$, and
+$.45<h_0<.452$ gives $1-h_0>.547$.
+The last step uses $.547>.547\cdot.177+.438$ and
+$T_0+\psi=\kappa(N_0-1)$. Summing in both directions gives
+numerator $p(1+2G)-2(q-p)h_0$. Explicitly,
+\[
+ 173(1+.0116)-146\frac{61757}{136662}>109,\qquad
+ 83(1+.020)-70\frac{61757}{136662}>53 .
+\]
+For the corresponding $c=109,53$ the sum of expected full costs
+is at most $-c\gamma/p$. Some pivot and outcome have
+$\lambda e-u\le-c\gamma/(pn)<0$, as required.
+\end{proof}
+\renewcommand{\eqlinkraise}{\baselineskip}%
+
+One may perform the last selection by rounding. Fix the draws and,
+when $v_\Sigma,\psi>0$, freeze $L_*$ at its initial value. Replace the term
+$.177|Y|$ by $.177(3L_*^2Y^2-Y^4)/(2L_*^3)$, which has the
+required expected lower bound by the fourth-moment argument.
+Use zero for this term when $v_\Sigma \psi=0$. The outer cost minus the entire
+lower bound for incident credits has expectation affine in each
+free probability, since conditioning on its two possible outcomes
+gives a linear mixture. Round this difference to cheaper endpoints,
+then apply the majority rule. Rounding the cost alone could lose
+the gain.
+
+Together with \eqref{eq:feedback}, obtained by taking unit masses in \eqref{eq:wfeed},
+the $109$ row proves Theorem~\ref{thm:unit}.
+In the weighted calculation the incident credit at $i$ has factor
+$z_i^2 z_j$ while the corresponding diagonal has factor $z_i z_j^2$.
+The pairing above uses unit masses throughout.
+
+\subsection{Two intervals from the majority rule}\label{sec:majoritylines}
+
+The majority rule also improves the unit cuts of
+Theorem~\ref{thm:interval}. It extends the saving of $109/246$ at slope
+$173/246$ to every slope up to one, where the coefficient on $\gamma/n$
+becomes $8/5$.
+
+\begin{proposition}\label{prop:majoritylines}
+For unit masses and $n\ge2$, fix a row and a real slope $t$ in
+its interval. Some proper cut satisfies $e\le tu-c(t)\gamma/n$.
+The same cut works with the weaker coefficient $c_1(t)$.
+\[
+\begin{array}{c|ccc}
+ t & c(t) & c_1(t) & \text{common left value}\\ \hline
+ [173/246,1] & (1423t-839)/365 & (137t-64)/73 & 109/246\\
+ {[83/118,1]} & (97t-57)/25 & (13t-6)/7 & 53/118
+\end{array}
+\]
+At $t=1$ the two columns give $8/5$ and $1$, respectively.
+The cut may depend on the row and slope.
+\end{proposition}
+
+\begin{proof}
+Keep the sample, sign and conditional placements of the chosen row.
+The deterministic cut of Section~\ref{sec:onearc} cannot by itself
+supply the other end of this interpolation. We need an estimate at
+one for the very same law.
+
+\textbf{Payments from the outer blocks.}
+At pivot $i$ let $\mathcal C_i$ be the expected outer cost at multiplier
+one, before placing $i$. For each unordered pair in $Z_i$ let
+$X$ be the probability of $j$ right and $k$ left, and $X'$ the
+reverse probability. Assign payment $X+X'$ for a hole and $1-X'$
+for an arc $j\to k$. Write $\mathcal B_i$ for the sum of these payments.
+Then $\sum_i(\mathcal C_i+\mathcal B_i)\le0$. Indeed in the one-arc row of
+Section~\ref{sec:experiment} the three costs sum to
+$X-P_{ij}-(1-P_{ik})=X'-1$ since $X-X'=P_{ij}-P_{ik}$.
+For three holes each payment cancels the opposite credit.
+The remaining rows have no payments and the path sum is
+nonpositive as in Section~\ref{sec:interval}.
+
+\textbf{Paying for the minority.}
+Put $s=s_i$ and $\mathsf{K}=\lceil s/2\rceil$. If $\mathsf{R}$ vertices go right
+and $\mathsf{L}$ left, the pivot separates $s-\min(\mathsf{R},\mathsf{L})$ incident
+holes. Since $\max(\mathsf{R},\mathsf{L})\ge \mathsf{K}$, the minority is at most
+$\mathsf{R}\mathsf{L}/\mathsf{K}$, interpreted as zero for $s=0$. The product $\mathsf{R}\mathsf{L}$
+counts separated pairs. We claim
+\[
+ \E[\mathsf{R}\mathsf{L}]/\mathsf{K}\le \mathcal B_i+s/5 .
+\]
+For $s\le1$ this is immediate. A hole pays its full share.
+For an arc, \eqref{eq:back}--\eqref{eq:mod} give
+$X+X'\le147/200$ and $X'\le133/200$. Indeed
+$\Gamma_i\ge-ad\Omega\ge-.463(1-3Q/8)$, $b<.594$ and
+$-xy\le Q/2$. Thus
+\[
+ 2(X+X')\le 1+.463+(.594^2/2-3\cdot.463/8)Q\le1.47,
+ \qquad 4X'=2(X+X')+b(y-x)\le2.66 .
+\]
+It follows that
+$(X+X')/\mathsf{K}-(1-X')\le 2/(5(s-1))$.
+For $s=2,3,4$ the left side is at most $.4,.0325,.0325$,
+respectively, and for $s\ge5$ it is nonpositive.
+Summing over the $\binom{s}{2}$ pairs proves the claim.
+
+\textbf{One selection.}
+The expected total of $e-u$ over pivots after the majority move
+is at most $\sum_i(\mathcal C_i+\mathcal B_i-4s_i/5)\le-8\gamma/5$.
+At the starting slope $t_{\mathrm{start}}$ the preceding majority proof bounds
+the expected total of $e-t_{\mathrm{start}}u$ by $-c(t_{\mathrm{start}})\gamma$.
+Both costs use identical outcomes. Interpolation therefore bounds
+the expected total of $e-tu$ by $-c(t)\gamma$ before we choose
+a pivot or cut. When $\gamma>0$ some choice meets the negative
+average and hence is proper. Otherwise isolate a tournament source.
+In the rounding argument the extra pair count has no diagonal,
+so its conditional expectation is affine in each free probability.
+The same joint rounding works for the combined cost. The formal
+proof first selects at interior rational slopes. Each cut works
+on a closed set of slopes and the union is finite, giving the full
+closed interval by density. Finally $c_1\le c$ by their endpoint
+values and $\gamma\ge0$.
+\end{proof}
+
+\section{How far can the scalar estimates be tuned?}\label{sec:tuning}
+
+Our proof ends in a finite list of scalar inequalities in the parameters
+$\mu,a,d,\theta,\rho$. This appendix lets all of them vary and puts
+a lower bound on the coefficient that such a list can give. It tells a
+reader who wants a smaller coefficient that new parameters alone will gain
+almost nothing in these tests. It does not assert that the scalar inputs arise
+simultaneously from a graph.
+
+\begin{proposition}\label{prop:tuning}
+Let $0<\mu\le1/2$, $0<d\le a\le1$, $0<\theta\le1/2$, $0<\rho<1$,
+$\lambda=1+\mu$ and $b=2\mu/\lambda$. Assume the following inequalities.
+\begin{align*}
+ d(a+d)&\ge2\mu,\qquad 2\mu+a^2/2+d^2\le3/2+\mu c_*,\\
+ \mu(1-\rho)(1-\theta)^2&\ge ad/2+b^2/4,\qquad
+ 0<\alpha\le2\theta-(2+12\rho)\theta^2,\\
+ 0<c_* &\le (2/\alpha+8/(3\rho))^{-1}.
+\end{align*}
+Require also the full one-arc test
+\begin{equation}\label{eq:test}
+ K_0-K_1\xi+K_2\delta-\mathcal B(\xi)\delta^2/2\le0
+ \quad(0\le\delta\le2,\quad 4\delta/(2+3\delta)\le\xi\le1).
+\end{equation}
+Then $1/\lambda>625/889$. If the same parameters also satisfy
+\eqref{eq:test} with $K_0$ replaced by zero throughout the same
+domain, then $1/\lambda>100000/142207$.
+\end{proposition}
+\begin{proof}
+Put $\ell_*=(9\mu-3)/\lambda$. Testing the origin gives
+$a^2\ge \ell_*$. Combining $(d-5a/6)^2\ge0$ with $ad\ge2\mu-d^2$ gives
+\begin{equation}\label{eq:tune}
+ d^2\ge5\mu/4-25a^2/96,\qquad
+ \mu c_*\ge13\mu/4+23a^2/96-3/2 .
+\end{equation}
+Also $1/c_*\ge1/\theta+1+8/(3\rho)$ by the bound on $\alpha$.
+Define $\mathcal K(\mu)=6/\mu-12-4\mu-(1-\mu)/\lambda$.
+Using $ad\ge4\mu-3/2+a^2/2-\mu c_*$ in $K_1$ gives
+\[
+ (4K_1-2K_2)/\mu\le
+ \mathcal K(\mu)-8\theta+\lambda c_*-\frac{3\lambda}{2\mu}(a^2-\ell_*).
+\]
+
+First retain $K_0$. Test $\delta=1/4$, $\xi=4/11$. Multiplying
+the slack by $4/(\mu\xi)$ gives
+\[
+ 0\le(4K_1-11K_2/4+11\mathcal B(4/11)/32-11K_0)/\mu .
+\]
+Use $K_0=-\lambda(a^2-\ell_*)/4$ and $a^2\ge \ell_*$ inside $\mathcal B$.
+Substitution and collection of the $\theta$ terms give
+\[
+ \frac{63}8\theta\le \mathcal K(\mu)+\frac9{256}+\frac{21}{256\mu}
+ +\frac{13\mu-24}{64\lambda}+\lambda c_*+
+ \frac{5\lambda}{4\mu}(a^2-\ell_*).
+\]
+If $\mu\ge.4224$, then $\ell_*>.5635$ and \eqref{eq:tune} gives
+$c_*>.018$ and $(a^2-\ell_*)/\mu\le96(c_*-.018)/23$.
+The first four terms on the right sum to less than $.137$ at $.4224$
+and decrease thereafter, since their positive derivative terms total
+$(2+37/64)/\lambda^2<4$. Also $ad\ge\mu$ since $a\ge d$,
+so $\rho\le1/2-\mu/\lambda^2<.3$. The reciprocal bound on $c_*$
+therefore forces
+\[
+ \frac{63c_*}{8(1-9c_*)}\le .137+1.5c_*+\frac{180}{23}(c_*-.018).
+\]
+At $.018$ the reverse inequality is strict, since
+$63\cdot.018>8\cdot.838\cdot.164$. Thereafter the derivative on
+the left is at least $63/(8\cdot.838^2)>1.5+180/23$.
+This contradiction gives $\mu<.4224$.
+
+Now apply the additional test with zero constant term. We still have
+$K_0\le0$ from the original test at the origin.
+Take $\xi=4\delta/(2+3\delta)$, divide by $\delta$ and let
+$\delta\downarrow0$. This gives $2K_1\ge K_2$, hence
+$8\theta-\lambda c_*\le \mathcal K(\mu)$.
+If $\mu\ge.42207$, then $\ell_*>.56159$,
+\eqref{eq:tune} gives $c_*>.01485$, and $\mathcal K(\mu)<.1214$.
+Since $c_*\le\theta$, we have $6.5\theta<.1214$, so $\theta<.0187$.
+Consequently
+\[
+ d^2\le1.5-2\cdot.42207-.56159/2+.0187/2<.385<\mu/2+b^2/2 .
+\]
+The reserve inequality with $ad\ge2\mu-d^2$ gives
+$\mu\rho\le d^2/2-b^2/4<\mu/4$. The reciprocal bound now yields
+\[
+ 8\theta-\lambda c_*\ge
+ \frac{8c_*}{1-35c_*/3}-3c_*/2>.1214 .
+\]
+The last expression increases from a value above $.1214$ at $.01485$.
+This contradicts the bound from $\mathcal K$ and proves the second assertion.
+\end{proof}
+
+The two lower bounds are approximately $.70304$ and $.70320$,
+respectively. The latter is within $.00006$ of $173/246$.
+Passing below it requires changing at least one of the specified tests.
+The stronger floor uses an extra hypothesis. Our common proof meets it,
+because the step $K_0\le K_0\xi$ spends some of the constant.
+Neither floor applies to arbitrary uses of the path geometry.
+The row without transfer has $\theta=\rho=0$ and falls outside
+both sets of hypotheses.
+
+\section{When the holes form a matching}\label{sec:matching}
+
+This appendix answers the question behind \eqref{eq:compensate} for the
+simplest graphs with holes, those in which each vertex misses at most one
+other. There one cut does everything we ask of it at every slope from
+$1/2$ to one.
+
+The half bound itself is known in more generality.
+Chudnovsky, Seymour and Sullivan~\cite[introduction]{css} report
+a result of Kostochka and Stiebitz from a January 2006 lecture.
+Every vertex of a minimal counterexample to the half bound is
+nonadjacent to at least three others. Thus $\beta\le\gamma/2$ already
+holds when each vertex has at most two nonneighbors, since this
+condition passes to induced subgraphs.
+When the holes form a matching, it also follows
+from~\cite[Theorem~3.1]{css} by coloring the ends of each hole
+differently to obtain two cliques. The next proposition
+adds a single cut for the whole interval $1/2\le t\le1$, the
+inequality for its two children and the sharp finite cut correction.
+
+\begin{proposition}\label{prop:matching}
+Suppose each vertex has at most one nonneighbor other than itself.
+Then $\beta\le\gamma/2$ at every order. For $n\ge2$ there is one
+proper ordered cut satisfying \eqref{eq:compensate} and
+\[
+ e\le tu-(4t-2)\gamma/n\qquad\text{for every }1/2\le t\le1 .
+\]
+In particular $246ne+200\gamma\le173nu$ on that cut.
+At each order $4m$, $m\ge1$, ordered joins attain equality in
+both cut statements and in the half bound for feedback.
+\end{proposition}
+\begin{proof}
+For the cut assume $n\ge2$. We have $2\gamma\le n$. With no holes
+take a source on the left, giving $e=u=0$.
+Otherwise choose a hole $ab$ and order its ends so that if a path
+$b\to y\to a$ exists, then some $a\to x\to b$ exists. If paths
+run only one way, call that direction forward. Put
+$L=\{a\}\cup N_a^-$ and $T=S\setminus L$, so $b\in T$.
+Every vertex in $T$ other than $b$ receives an arc from $a$.
+It cannot send an arc into $L$, by asymmetry and the triangle
+condition. Hence the backward arcs are precisely $b\to y$ with
+$y\to a$.
+
+If there is no such $y$, then $e=0$ and $u\ge1$. Otherwise fix a
+forward middle $x\in T$. Every reverse middle $y\in L$ is distinct
+from $x$ by asymmetry and misses $x$, since either arc would close a
+triangle through $a$ or $b$. The matching condition at $x$ forces a
+unique $y$. Thus $e=1$ and $u\ge2$, counting $ab$ and $xy$.
+In all cases $e\le u/2$ and $ne+2\gamma\le nu$.
+Weight these endpoint bounds on $e$ by $2-2t$ and $2t-1$,
+respectively, to obtain the whole interval on the same cut.
+
+The matching property passes to both children. Induct from orders
+zero and one, where no deletion is needed. Concatenating the child
+orders gives
+\[
+ \beta(S)\le e+\beta(L)+\beta(T)
+ \le [u+\gamma(L)+\gamma(T)]/2=\gamma(S)/2.
+\]
+Both child deficits in \eqref{eq:compensate} are therefore
+nonnegative while $e-u/2\le0$.
+For sharpness use the cut in Proposition~\ref{prop:ceiling}.
+The join has only the $2m$ diagonal holes, and $\beta=m$ since
+one deletion per copy is necessary and sufficient. Splitting the
+first copy as there leaves a single arc in $L$ and an arc followed
+by $m-1$ whole copies in $T$. Both child deficits vanish and
+$e=1=u/2$. Since $\gamma/n=1/2$, equality holds for all $t$.
+\end{proof}
+
+\subsection{Product prices}
+
+The unit argument counts arcs one at a time. With product prices the unique
+backward arc can be expensive, and we may have to switch to the pivot at the
+other end of the hole.
+Assume the holes on all of $S$ form a matching. Then $\beta_z\le\gamma_z/2$ at
+every order. For $n\ge2$ one proper cut satisfies both
+\[
+\begin{aligned}
+ W e_z+(2t-1)H&\le tW u_z &&(1/2\le t\le1),\\
+ e_z-u_z/2&\le
+  \bigl(\gamma_z(L)/2-\beta_z(L)\bigr)
+ +\bigl(\gamma_z(T)/2-\beta_z(T)\bigr).
+\end{aligned}
+\]
+We construct a cut with $e_z\le u_z/2$ and $W(u_z-e_z)\ge H$.
+If $H=0$, use the zero-price case of Lemma~\ref{lem:extract}.
+Otherwise work on the positive support and restore zero masses
+on either side afterwards. Each triple has at most one hole, so $J=0$. The identity
+in Proposition~\ref{prop:onearc} gives a pivot $a$ with
+$s=u_z-e_z\ge H/W>0$. Its cut is proper. Suppose $e_z>u_z/2$,
+so $e_z>s$. Each backward arc $b\to y$ starts a path
+$b\to y\to a$, where $b$ is the unique vertex missing $a$.
+Put $q=z_a z_b$.
+
+If no path $a\to x\to b$ exists, the pivot cut at $b$ has no
+backward arc and separates $ab$. Use it if $q\ge s$.
+If $q<s$, move $b$ to the left in the original cut. The right side stays
+nonempty, since if it were just $\{b\}$ before the move, then $ab$ would be
+the only crossing hole and $q=u_z\ge u_z-e_z=s$, against $q<s$. Each remaining
+right vertex $v$ receives $a\to v$, so $v\to b$ would give the
+excluded path. Of the holes, only $ab$ changes crossing status. The new cut has
+backward price zero and crossing hole price $u_z-q>e_z>s$.
+
+Otherwise fix $a\to x\to b$ and $b\to y\to a$.
+As in the unit proof, $x,y$ are unique and $xy$ is a hole.
+Every outside vertex is adjacent to the whole cycle and faces
+it uniformly, since a change of direction around the cycle would
+close a triangle. Switching to pivot $b$ exchanges the two
+cycle halves and leaves all outside vertices in place. The
+crossing hole price stays $u_z$. The new backward price $e'_z$
+satisfies
+\[
+ e_z e'_z=(z_bz_y)(z_az_x)=qz_xz_y
+ \le (q+z_xz_y)^2/4\le u_z^2/4.
+\]
+Thus $e'_z<u_z/2$ and the saving increases.
+
+Interpolate the two endpoint bounds on this cut with weights
+$2-2t$ and $2t-1$. Induction from orders zero and one gives
+$\beta_z\le e_z+\beta_z(L)+\beta_z(T)\le\gamma_z/2$,
+since matching passes to each child. Both child deficits are
+therefore nonnegative and $e_z-u_z/2\le0$ on the same cut.
+
+\section{The Peng--Wu sum over pivots}\label{sec:pwsum}
+
+Peng and Wu prove their coefficient by averaging a cost over pivots, as we
+do. This appendix records what their averaged estimate already implies at
+their own slope, for deletions and for one cut, so that our bounds are
+compared with what their proof already gives. It then
+proves the same estimate a second time from our experiment.
+
+\subsection{What the sum already gives}
+
+Put $\mu_0=(\sqrt{22}-4)/2$ and $\lambda_0=1+\mu_0=1/c_0$, with
+$c_0=(2+\sqrt{22})/9$ as before.
+At each pivot $i$ use three consecutive blocks $(L_i,\{i\},T_i)$
+with all in-neighbors left and all out-neighbors right.
+The outer blocks may be empty. Write $s_i=|Z_i|$,
+$B_i=e(T_i,L_i)$ and $U_i=u(L_i,T_i)+s_i$. In unit prices these
+count all backward arcs and all holes across the three blocks.
+Peng and Wu~\cite[\S4, p.~7, proof of Theorem~1]{pw} prove and
+display the estimate
+\begin{equation}\label{eq:pwinput}
+ \sum_i\E(\lambda_0 B_i-U_i)\le -(1-\mu_0)\sum_i s_i .
+\end{equation}
+Their $H_v$ is our $U_i$. Their law in \S2 mixes independent
+decisions with a common uniform threshold. There are only finitely many
+pairs $(L_i,T_i)$, so this gives a finite law on them. Thus the display
+controls a whole family of distributions before any pivot is selected,
+information absent from the uniform feedback conclusion alone.
+
+\paragraph{Deletions.}
+Take $n\ge2$. Since $\sum_i s_i=2\gamma$, some pivot and outcome satisfy
+$B_i\le c_0 U_i-2(1-\mu_0)c_0\gamma/n$. For the feedback deduction suppose
+$\beta(A)\le c_0\gamma(A)$ on every proper subset $A$.
+This follows both from their uniform theorem and from
+\eqref{eq:feedback} on $A$, since $173/246<c_0$ and $\gamma(A)\ge0$.
+Both outer blocks omit $i$.
+Deleting optimally within them and deleting the backward crossing arcs
+costs at most $c_0(\gamma-U_i)+B_i$. The correction numerator is
+$2(1-\mu_0)c_0=4c_0-2$.
+
+\paragraph{One cut.}
+The binary comparison uses only \eqref{eq:pwinput}. At \emph{every} pivot,
+before choosing a witness, merge $i$ independently and fairly into
+either side. Its in-neighbors are left and its out-neighbors right, so
+the backward count stays fixed. Each incident hole ceases to cross with
+probability $1/2$. The expected cost increase $s_i/2$ can exceed
+$\gamma/n$ at a particular pivot. Summing adds exactly $\gamma$,
+leaving at most $-(5-\sqrt{22})\gamma$. When $\gamma>0$ some outcome
+costs at most $-(5-\sqrt{22})\gamma/n$ and is proper since an empty
+side costs zero.
+When $\gamma=0$ the tournament is transitive because every two-step
+path forces its forward shortcut. A source gives a proper cut for $n\ge2$.
+The binary correction has numerator $(5-\sqrt{22})c_0=3c_0-2$.
+
+\paragraph{Comparison.}
+Their proof thus gives the finite estimates
+\[
+ e\le c_0u-(3c_0-2)\gamma/n,\qquad
+ \beta\le [c_0-(4c_0-2)/n]\gamma .
+\]
+Both also follow directly from Theorem~\ref{thm:interval} since
+$173/246<c_0<1$. For feedback the coefficient decreases by
+$(c_0-173/246)(1-4/n)$ on passing to our main slope when $n>4$.
+At $n=4$ they agree.
+
+In their paper on cuts, Peng and Wu~\cite[(5) and \S3.2]{reed} make the
+partition binary in another way. They replace each vertex by a transitive
+clique of size $M$, merge the pivot into the left part and sample one
+representative per clique. In a counterexample every vertex would have
+both kinds of neighbor, so whole cliques on opposite sides force the
+sampled cut to be proper. The merge costs at most $Mn$ crossing holes,
+whereas a minimum excess $\delta>0$ of backward arcs over the allowed
+cost on the original cuts would force excess at least $M^2\delta$ on
+the enlarged cut by averaging.
+
+\subsection{The same sum from our experiment}\label{sec:sum}
+
+We give an independent proof of the display of Peng and Wu
+\cite[\S4, p.~7]{pw}, with one deterministic outcome per pivot.
+Change the multiplier and the bias of Section~\ref{sec:experiment} together.
+Use $\mu=\mu_0$, $\lambda=\lambda_0$, $b=2\mu/\lambda$ and
+$a=.744$, $d=.6179$, with $\theta=\rho=\eta=0$.
+The path calculation still uses $\lambda b=2\mu$. In particular
+the square and its diagonal now have multiplier $\mu_0$.
+Squaring $4.690$ and $4.692$ brackets $22$, so
+$.345<\mu<.346$ and $0<b<.515$.
+Thus $a+b^2/(2a)<1$ and the probabilities are legal.
+
+For one arc, substitute these bounds in the expression preceding
+$\Phi$. We get $K_0<-.157$, $K_1\ge0$, $0<K_2<.085$ and
+$\mathcal B(\xi)\ge.127$. For the last inequality it suffices to
+test $\mu-\lambda(a^2+b^2)/8$ and $\mu/2-\lambda b^2/8$,
+the two endpoint values. Consequently
+\[
+ \mathcal E(\mathcal T)
+ \le K_0+.085\delta-.127\delta^2/2
+ \le K_0+.085^2/(2\cdot.127)<0 .
+\]
+For three holes one can even bound each bias product separately by
+$b^2xy/2\le b^2Q/4$. Before subtracting $1/2$, the contribution
+for two hits is at most $2\mu+a^2/2$ since $\mu>b^2/4$.
+For zero hits it is at most $d^2/2$ since $3d^2/16>b^2/4$.
+For one hit it is at most
+\[
+ (\mu-ad/2)(1-Q/2)+b^2Q/4\le d^2/2 ,
+\]
+by \eqref{eq:mod}, $0\le Q\le2$, $\mu-ad/2<d^2/2$ and
+$b^2<d^2$. The sum of double-hit probabilities is at most one,
+so the total residual is at most
+$2\mu+a^2/2+d^2-3/2<0$.
+
+Now take unit masses. By \hyperlink{master-start}{\textup{(\ref*{eq:master})}}, rounding each pivot's
+outer assignment separately gives $\sum_i C_i\le\mu_0\sum_i s_i$.
+Subtract $\sum_i s_i$ and put probability one on the rounded pair
+at every pivot. This gives exactly \eqref{eq:pwinput}, including
+the empty and singleton cases. This law need not reproduce the
+threshold experiment.
+
+\section{Examples on the counts and masses}\label{sec:counts}
+
+The statements in Section~\ref{sec:pivot} count holes and prices in ways
+that are easy to misread. These small graphs, all built from the opening
+four-cycle, show why each choice matters.
+
+\paragraph{The choice of cut.}
+On the four-cycle the cut $\{0,1\},\{2,3\}$ sends one arc backwards and
+separates both diagonals. Isolating $0$ on the left costs the same arc but
+separates only one diagonal.
+
+\paragraph{Crossing holes and total holes.}
+Add two nonadjacent sources to the four-cycle, each pointing to every
+old vertex. Isolating one source on the left gives $n=6$, $\gamma=3$,
+$u=1$ and $e=0$. Inequality~\eqref{eq:cut} reads $327\le1038$.
+The cycle remains in the right part, so $\beta=1$ exceeds
+$(173/246-200/(246\cdot6))u$. The feedback bound counts all holes.
+
+\paragraph{Arcs of price zero.}
+An arc of price zero can matter for feasibility. On the
+cycle with masses $(0,1,1,1)$, deleting $3\to0$ costs zero, but
+restoring that arc restores the cycle.
+
+\paragraph{The size of the correction.}
+The correction depends on the distribution of the masses. Add a
+source of mass $M$ pointing to all vertices of a unit four-cycle.
+Then $\gamma_z=2$ and $H=4$ stay fixed while $W=M+4$ grows.
+Thus $H/W$ can be arbitrarily small even at order five.
+
+\paragraph{Independent prices.}
+The product assumption matters too. If arc and hole prices were
+independent, pricing every cycle arc at one and both holes at zero
+would contradict even the uniform feedback inequality.
+
+\paragraph{Tight splits without equality.}
+Equality at the first split does not force equality in the bound.
+Join two unit four-cycles by all arcs from the first to the second.
+Every pivot forces the other cycle entirely to one side, its own
+predecessor left and its successor right. Either placement of the
+opposite vertex gives one backward arc, one hole between the outer
+blocks and one hole at the pivot. With $W=H=8$, equality in
+\eqref{eq:singleton} reduces to $8q+8(2p-q)=16p$ at every pivot.
+Each cycle requires one deletion and no cycle uses both copies.
+Thus $\beta=2$ and $\gamma=4$. The finite feedback inequality is
+strict at all three scales. For instance, \eqref{eq:feedback} gives
+$4736<5536$ and $492<692$.
+
+\section{Scope of the Lean formalization}\label{sec:verification}
+
+This appendix says how the formal statements count, how the formal proof
+follows the paper, what it leaves out and where to find each result.
+Version \texttt{v1.0.0} of the formalization~\cite{software} is at
+\url{https://github.com/abenenson/digraph-cycle-bound}. The guide \codeword{VERIFICATION.md}
+gives the source digest and the declaration checks.
+
+\subsection{What is proved}
+
+\paragraph{Graph and counts.}
+The vertex type is arbitrary. The arc relation is asymmetric and
+no two-step path has a closing arc. Counts, masses and path middles
+are restricted to a finite set $S$. The root import
+\codeword{DigraphCycleBound} exposes the first group in the
+statement guide under \codeword{CycleBound.Graph}.
+
+For a Mathlib \codeword{Digraph},
+\idname{ofDigraph} takes the two graph hypotheses and uses its
+adjacency relation unchanged. The direct statement
+\idname{primary_majority_cut_of_digraph} counts adjacent pairs on
+$T\times L$ and missing pairs once there, halving the missing count
+on $S\times S$. This proves \eqref{eq:cut} by substitution.
+With the same graph hypotheses, \idname{primary_feedback_of_digraph} gives
+a set $F$ of arcs of the induced digraph on $S$ at every order.
+Deleting $F$ leaves no positive-length closed walk, and the same $F$ satisfies
+\[
+ 246|F|\le173\gamma,\qquad
+ 246n|F|+200\gamma\le173n\gamma .
+\]
+For real vertex masses, nonnegativity is required only on $S$ and
+\idname{holeMoment} is $H$. A feasible deletion removes actual
+arcs and leaves the positive transitive closure irreflexive.
+Both minima are attained.
+
+\paragraph{Proof route.}
+\begingroup\raggedright
+The three values of \idname{CycleBound.Internal.Scale} index the
+rational slopes of Appendix~\ref{sec:rows}. The geometry gives
+\idname{flank_spread} and \idname{flank_largest}, the latter
+at any pivot maximizing $\Xi_i$. The example
+\idname{Nine.concentration_factor_ge} forces the factor $3/2$.
+The transferred rows need only $11$ and the plain row needs only
+$\sum J_i\le1$. The result \idname{outer_estimate} supplies
+\eqref{eq:target}. Then \idname{scaled_cut_of_outer} gives
+\eqref{eq:generalcut} and \idname{scaled_split_of_outer} gives
+\eqref{eq:singleton}. The recursion in \idname{ranks_of_outer}
+uses the estimate on every subset. Finally \idname{feedback_of_outer}
+bounds the attained minimum.
+The root also exposes \idname{plain_weighted_cut} and
+\idname{plain_weighted_feedback} for Proposition~\ref{prop:plain}
+without transfer at $10000/14207$.\par
+\endgroup
+
+\paragraph{Unit placements.}
+\begingroup\raggedright
+The paired identity is used in \idname{Placement.sign_pair}.
+For majority placement \idname{Placement.fee} counts the partners
+in \eqref{eq:beforemajority}. The formal proof uses
+\idname{CycleBound.Internal.Majority.realize} for joint rounding
+of cost and gain, then \idname{Placement.bonus_mean} to average
+over the same sample and sign. The two choices of cutoff and
+fourth-moment parameter are indexed by
+\idname{CycleBound.Internal.Majority.Plan}.\par
+\endgroup
+
+\paragraph{Comparison at the Peng--Wu slope.}
+Peng and Wu prove \eqref{eq:pwinput} in \cite[\S4, p.~7]{pw}
+using the finite law induced by their mixture in \S2.
+The formalization retains the deductions from a general finite law.
+In the \codeword{PengWu} namespace, \idname{binary} takes
+\idname{Summed} and \idname{feedback} also takes \idname{Uniform}
+on proper subsets. The theorem \idname{uniform} supplies the latter,
+so \idname{feedback_of_summed} needs only the sum besides the order
+assumption. In the separate module \codeword{DigraphCycleBound.PengWuSum},
+\idname{PengWu.summed} proves the sum for every finite set by
+Appendix~\ref{sec:sum}. The interval theorems give
+\idname{binary_unconditional} and \idname{feedback_unconditional}
+independently. No cited estimate is required as a hypothesis of the
+final bounds.
+
+\paragraph{Scope.}
+\begingroup\raggedright
+The formal proof uses the finite estimate in each child.
+At equality in the three rational rows, for every positive-mass pivot there is a choice of outer
+blocks with no positive-price hole in either block. Thus a positive-mass
+vertex outside a positive-price hole cannot send arcs to both ends or
+receive arcs from both. Together with the matching and path conditions
+this forces a single cycle on the positive support when $\gamma_z>0$.
+The block calculation
+in Section~\ref{sec:equality} gives another argument.
+For Theorem~\ref{thm:interval}, equality is formalized in
+\codeword{DigraphCycleBound.Equality} by \idname{weighted_feedback_equality_at}.
+For Appendix~\ref{sec:matching}, the weighted matching-hole bounds are
+\idname{MatchingHoles.weighted_feedback} and \idname{MatchingHoles.weighted_joint_cut}
+in \codeword{DigraphCycleBound.MatchingHoles}.
+The local obstruction uses the three finite graphs and the required
+moment inequalities. The clients \idname{Controls.zero_vertex} at
+$t=1$ and \idname{OneArcChecks.one_copy} check the zero-mass cycle
+and the one-arc example, respectively. The remaining literature
+comparisons, the original threshold experiment, and the variable-mass
+source, independent-price, two-source and modified dummy examples
+have no separate formal proofs here.\par
+\endgroup
+
+\subsection{Statement guide}
+
+\hypertarget{root-guide}{The names below} are relative to \codeword{CycleBound.Graph},
+except the scalar tests in \codeword{CycleBound.Tuning}.
+The first group is available from the root.\par
+{\small
+\begin{longtable}{@{}ll@{}}
+\toprule
+Result & Declaration\\
+\midrule
+\endfirsthead
+\toprule
+Result & Declaration\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Unit cut \eqref{eq:cut} and deletion \eqref{eq:feedback} &
+ \idname{primary_majority_cut}, \idname{primary_unit_feedback}\\
+Mathlib \codeword{Digraph}, deletion set & \idname{primary_feedback_of_digraph}\\
+Product cut & \idname{primary_weighted_cut}\\
+Product feedback & \idname{primary_weighted_feedback}\\
+Proposition~\ref{prop:plain}, cut ($1586$) & \idname{plain_weighted_cut}\\
+Proposition~\ref{prop:plain}, feedback ($5793$) & \idname{plain_weighted_feedback}\\
+Fair unit cut, numerator $27$ & \idname{primary_unit_cut}\\
+Sign bias, numerators $107$, $6182$ & \idname{primary_opposite_cut}, \idname{plain_opposite_cut}\\
+Sign bias and majority at $83/118$ & \idname{opposite_cut}, \idname{majority_cut}\\
+Product interval & \idname{weighted_cut_at}, \idname{weighted_feedback_at}\\
+Unit interval & \idname{unit_cut_at}, \idname{unit_feedback_at}, \idname{feedback_rate_at}\\
+Product sharpness & \idname{weighted_feedback_sharp}\\
+Unit sharpness & \idname{feedback_rate_correction_le}\\
+\end{longtable}
+}
+
+\noindent\hypertarget{additional-guide}{For the following results} import the indicated module with prefix
+\codeword{DigraphCycleBound.}\par
+{\small
+\begin{longtable}{@{}ll@{}}
+\toprule
+Additional module & Declaration\\
+\midrule
+\endfirsthead
+\toprule
+Additional module & Declaration\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\codeword{MajorityInterval} & \idname{primary_majority_cut_at}, \idname{comparison_majority_cut_at}\\
+ & \idname{primary_majority_cut_at_unit}, \idname{comparison_majority_cut_at_unit}\\
+\codeword{OneArc} & \idname{oneArcMass}, \idname{slope_one_identity}, \idname{slope_one_cut}\\
+ & \idname{slope_one_feedback}, \idname{weighted_feedback_at_oneArc}\\
+ & \idname{slope_one_unit_cut}, \idname{slope_one_unit_feedback}\\
+\codeword{OneArcSharpness} & \idname{slope_one_moment_le}, \idname{slope_one_cut_sharp}\\
+\codeword{OrderedCycles} & \idname{OrderedCycles.minimum_cost}, \idname{OrderedCycles.binary_ceiling}\\
+\codeword{Equality} & \idname{tight_feedback_iff}, \idname{primary_equality}, \idname{comparison_equality}\\
+ & \idname{weighted_feedback_equality_at}\\
+\codeword{TwoCycles} & \idname{OrderedCycles.TwoCycles.strict_minimum}\\
+ & \idname{OrderedCycles.TwoCycles.split_eq}\\
+\codeword{Obstruction} & \idname{Obstruction.constraints}, \idname{Obstruction.no_shared_law}\\
+\codeword{Tuning} & \idname{CycleBound.Tuning.floors}\\
+\codeword{BetaRecursion} & \idname{beta_cut_minimum}\\
+\codeword{MatchingHoles} & \idname{MatchingHoles.joint_cut}, \idname{MatchingHoles.feedback}\\
+ & \idname{MatchingHoles.weighted_joint_cut}, \idname{MatchingHoles.weighted_feedback}\\
+ & \idname{OrderedCycles.joint_sharp}, \idname{OrderedCycles.matching_ceiling}\\
+\end{longtable}
+}
+
+\renewcommand{\refname}{\referencesanchor References}
+\small
+\begin{thebibliography}{99}
+\bibitem{css}
+M. Chudnovsky, P. Seymour and B. Sullivan.
+\href{https://web.math.princeton.edu/~pds/papers/triangles/paper.pdf}{Cycles in dense digraphs}.
+\emph{Combinatorica} 28 (2008), 1--18. \doi{10.1007/s00493-008-2331-z}.
+Numbering follows the linked revision of 18 April 2011,
+\url{https://web.math.princeton.edu/~pds/papers/triangles/paper.pdf}.
+
+\bibitem{dhp}
+M. Dunkum, P. Hamburger and A. P\'or.
+Destroying cycles in digraphs.
+\emph{Combinatorica} 31 (2011), no.~1, 55--66.
+\doi{10.1007/s00493-011-2589-4}.
+
+\bibitem{ckls}
+K. Chen, S. Karson, D. Liu and J. Shen.
+On the Chudnovsky-Seymour-Sullivan conjecture on cycles in triangle-free digraphs.
+\emph{Electronic Journal of Linear Algebra} 28 (2015), 117--123.
+\doi{10.13001/1081-3810.1947}.
+
+\bibitem{umaru}
+N. Umaru.
+\href{https://github.com/hhmm-umr/caccetta-haggkvist-triangle-bounds/blob/v1.0.0/PROOF.md\#L78-L80}{Chudnovsky--Seymour--Sullivan feedback bound},\newline
+\S3.2 in \texttt{caccetta-haggkvist-triangle-bounds}, version 1.0.0
+(commit dated 27 November 2026).
+Lean proof in \href{https://github.com/hhmm-umr/caccetta-haggkvist-triangle-bounds/blob/v1.0.0/lean/CaccettaHaggkvist/CSS83.lean}{\codeword{lean/CaccettaHaggkvist/CSS83.lean}}.
+Zenodo, 5 December 2026. \doi{10.5281/zenodo.24853002}.
+
+\bibitem{pw}
+Q. Peng and P. Wu.
+A sub-three-quarters bound for feedback arc sets in 3-free oriented graphs.
+Zenodo, 10 December 2026. \doi{10.5281/zenodo.25034156}.
+
+\bibitem{reed}
+Q. Peng and P. Wu.
+\href{https://hexagonmath.org/pdf/2612.01193v1}{Counterexamples to Reed's partition conjecture for 3-free digraphs}.
+Preprint, 11 December 2026.
+\href{https://zenodo.org/records/25075094}{Version 1.2.0 and companion materials}.
+\doi{10.5281/zenodo.25075094}.
+
+\bibitem{sullivan}
+B. D. Sullivan.
+A summary of problems and results related to the
+Caccetta--H\"aggkvist conjecture.
+Technical Report 2006-13, American Institute of Mathematics, 2006.
+\href{https://arxiv.org/abs/math/0605646}{arXiv:math/0605646}.
+
+\bibitem{hhk}
+P. Hamburger, P. Haxell and A. Kostochka.
+On directed triangles in digraphs.
+\emph{Electronic Journal of Combinatorics} 14 (2007), N19.
+\doi{10.37236/1020}.
+
+\bibitem{hkn}
+J. Hladk\'y, D. Kr\'al' and S. Norin.
+Counting flags in triangle-free digraphs.
+\emph{Combinatorica} 37 (2017), no.~1, 49--76.
+\doi{10.1007/s00493-015-2662-5}.
+Preprint \href{https://arxiv.org/abs/0908.2791}{arXiv:0908.2791}.
+
+\bibitem{uyar}
+A. Uyar.
+\href{https://zenodo.org/api/records/24765052/files/caccetta-haggkvist-all-orders.pdf/content}{Minimum
+out-degree $0.338537n$ forces a directed triangle: a Lean-checked
+$1453/4292$ bound for the Caccetta--H\"aggkvist triangle case}.
+Zenodo, 3 December 2026. \doi{10.5281/zenodo.24765052}.
+
+\bibitem{houlberg}
+A. Houlberg.
+A formally verified upper bound $C_{96}\le16933/50000=0.33866$ on
+the Caccetta--H\"aggkvist directed triangle constant in Lean 4.
+Zenodo, 23 December 2026, version 1.0.1. \doi{10.5281/zenodo.25554266}.
+
+\bibitem{sixdraw}
+A. Benenson.
+A six-draw bound for directed triangles.
+Zenodo, 23 December 2026. \doi{10.5281/zenodo.25572803}.
+Lean formalization, \doi{10.5281/zenodo.25572392}.
+
+\bibitem{fks}
+J. Fox, P. Keevash and B. Sudakov.
+Directed graphs without short cycles.
+\emph{Combinatorics, Probability and Computing} 19 (2010), 285--301.
+\doi{10.1017/S0963548309990460}.
+
+\bibitem{lx}
+H. Liang and J.-M. Xu.
+Minimum feedback arc set of $m$-free digraphs.
+\emph{Information Processing Letters} 113 (2013), no.~8, 260--264.
+\doi{10.1016/j.ipl.2013.01.019}.
+Preprint \href{https://arxiv.org/abs/1204.4516}{arXiv:1204.4516}.
+
+\bibitem{lx45}
+H. Liang and J.-M. Xu.
+On Sullivan's conjecture on cycles in 4-free and 5-free digraphs.
+\emph{Acta Mathematica Sinica, English Series} 29 (2013), no.~1, 53--64.
+\doi{10.1007/s10114-012-1538-5}.
+
+\bibitem{xiang}
+C. Xiang.
+\href{https://doi.org/10.5281/zenodo.24792731}{Improved out-degree density thresholds for the
+Caccetta--H\"aggkvist conjecture via exact-rational order-6 flag algebra certificates}.
+Zenodo, 1 December 2026. \doi{10.5281/zenodo.24792731}.
+
+\bibitem{palomar}
+{\raggedright G. Olivares Vel\'azquez. \href{https://github.com/GurdjieffTrader/lean-aportes}{\texttt{github.com/GurdjieffTrader/lean-aportes}}.
+Palomar entries (\texttt{palomar-registry.org})
+\href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000170&version=1}{PALOMAR-2026-12-24-000170}
+($3$-free) and
+\href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000171&version=1}{PALOMAR-2026-12-24-000171}
+($m$-free for $m=4,5,6$), version~1, 24 December 2026.\par}
+
+\bibitem{datg}
+M. Briel. \href{https://github.com/brielms/caccetta-haggkvist-lean/tree/DATG}{\texttt{github.com/brielms/caccetta-haggkvist-lean}},
+branch \texttt{DATG}, commit \texttt{a8d07ecb} (23 December 2026).
+See \codeword{weighted_css_fas_le_gaps} in
+\href{https://github.com/brielms/caccetta-haggkvist-lean/blob/a8d07ecb8f096bf5704d9537d124172ee8efda0e/LeanCH/DATG/Capstone.lean\#L18110}{\codeword{LeanCH/DATG/Capstone.lean}} (line~18110).
+
+\bibitem{software}
+A. Benenson.
+\emph{Cuts and feedback arcs in 3-free oriented graphs} (Lean formalization).
+Version \texttt{v1.0.0} for Lean \texttt{v4.36.0}.
+Repository \url{https://github.com/abenenson/digraph-cycle-bound}.
+\bibitem{chl}
+B. Chen, J. Hou and S. Liu.
+Feedback edge set in bipartite digraph.
+Preprint \href{https://arxiv.org/abs/2609.06462}{arXiv:2609.06462}.
+
+\bibitem{correia}
+T. Correia.
+Directed Triangles Below $0.33837$, Short Directed Cycles, and
+Minimum-Outdegree Second Neighborhoods.
+Zenodo, 16 December 2026. \doi{10.5281/zenodo.25261975}.
+
+\bibitem{zdmw}
+ZDMW5147.
+\href{https://github.com/ZDMW5147/weighted-missing-pairs/tree/ded61d577c5a43492303aa4a4e542c11800e570d}{\emph{Weighted missing pairs and directed triangles}}.
+Preprint, 22 December 2026, Theorems A and B.
+Repository \texttt{github.com/ZDMW5147/weighted-missing-pairs}, commit \texttt{ded61d57}.
+
+\end{thebibliography}
+\end{document}
