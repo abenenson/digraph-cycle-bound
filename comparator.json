@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "DigraphCycleBound",
+  "theorem_names": [
+    "CycleBound.Graph.primary_weighted_cut",
+    "CycleBound.Graph.primary_weighted_feedback",
+    "CycleBound.Graph.primary_majority_cut",
+    "CycleBound.Graph.primary_unit_feedback"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
