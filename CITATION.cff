@@ -10,6 +10,7 @@ authors:
     orcid: "https://orcid.org/0009-0004-9410-929X"
 license: Apache-2.0
 repository-code: "https://github.com/abenenson/digraph-cycle-bound"
+doi: "10.5281/zenodo.25677297"
 keywords:
   - Lean 4
   - formal verification
@@ -26,3 +27,4 @@ preferred-citation:
       given-names: Adam
       orcid: "https://orcid.org/0009-0004-9410-929X"
   year: 2026
+  doi: "10.5281/zenodo.25677349"

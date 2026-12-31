@@ -4,9 +4,11 @@
 
 **Every finite oriented graph without directed triangles has a feedback arc set of size at most $173\gamma/246$, where $\gamma$ counts missing pairs.**
 
-Adam Benenson · [Paper (PDF)](paper/digraph-cycle-bound.pdf) · [TeX source](paper/digraph-cycle-bound.tex) · [Verification and PDF build](VERIFICATION.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
+Adam Benenson · [Paper (PDF)](paper/digraph-cycle-bound.pdf) · [TeX source](paper/digraph-cycle-bound.tex) · [Paper on Zenodo](https://doi.org/10.5281/zenodo.25677349) · [Verification and PDF build](VERIFICATION.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
 
 Write $\beta$ for the fewest arcs we must delete to break every directed cycle. [Chudnovsky, Seymour and Sullivan](https://web.math.princeton.edu/~pds/papers/triangles/paper.pdf) conjectured $\beta\le\gamma/2$. We lower [Peng and Wu's](https://doi.org/10.5281/zenodo.25034156) uniform coefficient from $(2+\sqrt{22})/9\approx0.7434$ to **$173/246\approx0.7033$**. The half bound remains open in general.
+
+**Later work.** [James Kurz](https://doi.org/10.5281/zenodo.25776686) gives the stronger coefficients $2/3$, for feedback arc sets and for a single cut, and $16/25$, for feedback arc sets. [Shize Ren](https://doi.org/10.5281/zenodo.25836530) answers a question in Section 7.3 of the paper and proves $7/10$, for feedback arc sets and for a single cut.
 
 * **Feedback at every order** satisfies $246\beta\le173\gamma$ and $246n\beta+200\gamma\le173n\gamma$. The numerator 200 is optimal across orders.
 * **On at least two vertices**, some proper ordered cut satisfies $246ne+109\gamma\le173nu$. This lowers the upper bound on the first-cut constant, the least $c$ such that some proper cut always has $e\le cu$, to $173/246$, below both the stated upper bound $20000/23213$ of [Peng and Wu, Theorem 1.3](https://doi.org/10.5281/zenodo.25075094) and the bound $(2+\sqrt{22})/9$ implied by their pivot sum. The largest universal cut numerator lies in $[109,200]$.
@@ -65,7 +67,7 @@ For a Mathlib `Digraph`, supply asymmetry of `G.Adj` and exclusion of a closing 
 Give vertex $i$ real mass $z_i\ge0$ on $S$ and each pair price $z_i z_j$. Subscripts $z$ denote total prices, with $\beta_z$ the minimum price of an actual feedback arc set. Even zero-price arcs must be deleted if needed to destroy cycles. Write
 
 $$
-W=\sum_{i\in S} z_i,\qquad H=\sum_{\{i,j\}\ \mathrm{hole}}z_i z_j(z_i+z_j).
+W=\sum_{i\in S} z_i,\qquad H=\sum_{\lbrace i,j\rbrace\ \mathrm{hole}}z_i z_j(z_i+z_j).
 $$
 
 For each $173/246\le t\le1$ the following hold. Cuts require $n\ge2$ and may depend on $t$. Feedback holds at every order, including zero total mass.
